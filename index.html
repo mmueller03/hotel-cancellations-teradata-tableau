@@ -3,183 +3,139 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hotel Cancellations and Revenue: Teradata SQL and Tableau</title>
-<meta name="description" content="Teradata SQL and Tableau analysis of 119,209 hotel bookings: which channels cancel most, which nights are worth most, and how repeat guests behave. Slides with the full speaker script.">
+<title>Hotel Booking Cancellations and Revenue Analysis | Michael Mueller</title>
+<meta name="description" content="Teradata SQL and Tableau analysis of 119,209 hotel bookings, validated independently in Python: cancellations by channel and segment, ADR by season, repeat-guest behavior, and recommendations with success metrics.">
 <style>
-  :root {
-    --ink: #13324d;
-    --ink-deep: #1a1a1a;
-    --mint: #1f5a8c;
-    --paper: #f6f8f8;
-    --line: #d8e2e2;
-    --muted: #404040;
-  }
+  :root { --navy: #13324d; --city: #1f5a8c; --resort: #c8581a; --ink: #1a1a1a; --muted: #404040; --line: #d9dde2; --paper: #f4f6f8; }
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font: 16px/1.65 "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
-    color: var(--ink-deep);
-    background: var(--paper);
-  }
-  header {
-    background: var(--ink);
-    color: #fff;
-    padding: 22px 28px;
-  }
-  header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
-  header p { margin: 4px 0 0; font-size: 0.86rem; color: #d6e2ee; }
-  .wrap {
-    display: grid;
-    grid-template-columns: minmax(300px, 27rem) 1fr;
-    gap: 0;
-    min-height: calc(100vh - 84px);
-  }
-  .notes {
-    padding: 30px 28px 60px;
-    border-right: 1px solid var(--line);
-    background: #fff;
-  }
-  .kicker {
-    font-size: 0.72rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--mint);
-    font-weight: 700;
-    margin: 0 0 6px;
-  }
-  .notes h2 { margin: 0 0 20px; font-size: 1.3rem; line-height: 1.3; letter-spacing: -0.01em; }
-  .script { white-space: pre-wrap; color: #262626; }
-  .script.empty { color: var(--muted); font-style: italic; }
-  .stage {
-    padding: 30px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    align-items: center;
-    background: var(--paper);
-  }
-  .stage img {
-    width: 100%;
-    max-width: 1100px;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(7,44,51,.08), 0 12px 32px rgba(7,44,51,.14);
-    display: block;
-  }
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-    max-width: 1100px;
-  }
-  button {
-    font: inherit;
-    font-weight: 600;
-    padding: 9px 18px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: #fff;
-    color: var(--ink);
-    cursor: pointer;
-  }
-  button:hover:not(:disabled) { border-color: var(--mint); color: var(--mint); }
+  body { margin: 0; font: 16px/1.6 "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; color: var(--ink); background: var(--paper); }
+  a { color: var(--city); }
+  header { background: var(--navy); color: #fff; padding: 22px 28px; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; }
+  header h1 { margin: 0; font-size: 1.3rem; }
+  header .by { margin: 2px 0 0; color: #d6e2ee; font-size: .92rem; }
+  header nav { display: flex; gap: 10px; flex-wrap: wrap; }
+  header nav a { color: #fff; text-decoration: none; border: 1px solid #5d7d99; border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: .9rem; }
+  header nav a:hover { background: #fff; color: var(--navy); }
+  .summary { max-width: 1180px; margin: 0 auto; padding: 22px 28px 4px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; }
+  .summary p { margin: 0 0 8px; color: var(--muted); }
+  .summary ul { margin: 0; padding-left: 20px; color: var(--muted); }
+  .summary b { color: var(--ink); }
+  .stage { max-width: 1180px; margin: 0 auto; padding: 16px 28px 40px; }
+  .frame { background: #fff; border-radius: 8px; box-shadow: 0 2px 4px rgba(7,44,51,.08), 0 12px 32px rgba(7,44,51,.14); overflow: hidden; }
+  .frame img { width: 100%; display: block; }
+  .frame:fullscreen { display: flex; align-items: center; justify-content: center; background: #000; border-radius: 0; }
+  .frame:fullscreen img { width: auto; max-width: 100vw; max-height: 100vh; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+  button, select { font: inherit; font-weight: 600; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--navy); cursor: pointer; }
+  select { max-width: 100%; flex: 1 1 280px; font-weight: 500; border-radius: 10px; }
+  button:hover:not(:disabled), select:hover { border-color: var(--city); }
   button:disabled { opacity: .38; cursor: default; }
+  button[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
   .count { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9rem; }
-  .dots { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
-  .dots button {
-    width: 26px; height: 26px; padding: 0; border-radius: 6px;
-    font-size: .72rem; color: var(--muted);
-  }
-  .dots button[aria-current="true"] {
-    background: var(--ink); color: #fff; border-color: var(--ink);
-  }
-  .hint { color: var(--muted); font-size: .82rem; margin: 0; }
-  @media (max-width: 900px) {
-    .wrap { grid-template-columns: 1fr; }
-    .notes { order: 2; border-right: none; border-top: 1px solid var(--line); }
-    .stage { order: 1; padding: 18px; }
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --paper: #0e1f23; --line: #1e3940; --muted: #b8c4cc; --ink-deep: #e8f2f2; }
-    body { color: var(--ink-deep); }
-    .notes { background: #13283a; }
-    .script { color: #cbdde0; }
-    button { background: #13283a; color: #e8f2f2; }
-    .dots button[aria-current="true"] { background: #7fb2dc; color: #0b2638; border-color: var(--mint); }
-  }
+  .notes { margin-top: 16px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px 22px; }
+  .notes[hidden] { display: none; }
+  .notes .kicker { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--city); font-weight: 700; margin: 0 0 4px; }
+  .notes h2 { margin: 0 0 10px; font-size: 1.1rem; }
+  .script { white-space: pre-wrap; color: #262626; margin: 0; }
+  .hint { color: var(--muted); font-size: .82rem; margin: 10px 0 0; }
+  @media (max-width: 800px) { .summary { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>Hotel Cancellations and Revenue: Teradata SQL and Tableau</h1>
-  <p>119,209 bookings at two hotels in Portugal &middot; why bookings cancel and which nights are worth the most &middot; <a href="https://github.com/mmueller03/hotel-cancellations-teradata-tableau" style="color:inherit">SQL, checks and Tableau workbook on GitHub</a></p>
+  <div>
+    <h1>Hotel Booking Cancellations and Revenue Analysis</h1>
+    <p class="by">Michael Mueller &middot; Teradata SQL, Python validation, Tableau</p>
+  </div>
+  <nav aria-label="Project links">
+    <a href="https://github.com/mmueller03/hotel-cancellations-teradata-tableau">GitHub repository</a>
+    <a href="reports/hotel_cancellations_revenue.twbx" download>Tableau workbook (.twbx)</a>
+    <a href="slides/hotel_cancellations_revenue_slides.pdf" download>Slides (PDF)</a>
+  </nav>
 </header>
 
-<div class="wrap">
-  <aside class="notes">
+<section class="summary" aria-label="Project summary">
+  <div>
+    <p>An analysis of <b>119,209 historical bookings</b> from a city hotel and a resort hotel in Portugal (2015 to 2017),
+    built in Teradata SQL, validated independently in Python (36 of 36 checks pass), and presented in three Tableau dashboards.</p>
+    <p>27% of records are identical, with no booking ID to tell them apart, so every main finding was tested with and without them.</p>
+  </div>
+  <ul>
+    <li>Agent bookings cancel at <b>45%</b> at the city hotel, against <b>18%</b> for direct bookings.</li>
+    <li>Repeat guests at the resort cancel at <b>6%</b>, against <b>29%</b> for first-time guests.</li>
+    <li>Resort ADR in August is nearly <b>four times</b> January.</li>
+  </ul>
+</section>
+
+<main class="stage">
+  <div class="frame" id="frame"><img id="slide" alt=""></div>
+  <div class="bar">
+    <button id="prev" type="button" aria-label="Previous slide">&larr;</button>
+    <button id="next" type="button" aria-label="Next slide">&rarr;</button>
+    <span class="count"><span id="cur">1</span> / <span id="total"></span></span>
+    <select id="jump" aria-label="Go to slide"></select>
+    <button id="notesBtn" type="button" aria-pressed="false" aria-controls="notes">Show speaker notes</button>
+    <button id="full" type="button">Full screen</button>
+  </div>
+  <section class="notes" id="notes" hidden aria-live="polite">
     <p class="kicker" id="kicker"></p>
     <h2 id="title"></h2>
-    <div class="script" id="script"></div>
-  </aside>
-
-  <main class="stage">
-    <img id="slide" alt="" >
-    <div class="bar">
-      <button id="prev" type="button">&larr; Prev</button>
-      <button id="next" type="button">Next &rarr;</button>
-      <span class="count"><span id="cur">1</span> / <span id="total"></span></span>
-      <div class="dots" id="dots"></div>
-    </div>
-    <p class="hint">Use the arrow keys to move between slides.</p>
-  </main>
-</div>
+    <p class="script" id="script"></p>
+  </section>
+  <p class="hint">Arrow keys move between slides. N shows or hides the speaker notes. F goes full screen.</p>
+</main>
 
 <script>
 const SLIDES = [{"n": 1, "kicker": "", "title": "Hotel Booking Cancellations and Revenue Analysis", "notes": "This project analyzes 119,209 historical bookings from a city hotel and a resort hotel in Portugal, with arrivals from July 2015 to August 2017. The goal is to find where cancellations come from, which bookings bring the highest nightly revenue, and how guest behavior differs.\n\nI built the analysis in Teradata SQL, validated every result independently in Python, and presented it in three Tableau dashboards.", "alt": "Title slide: Hotel Booking Cancellations and Revenue Analysis by Michael Mueller. 119,209 bookings, two hotels in Portugal, 2015 to 2017. Teradata SQL, Python validation, Tableau."}, {"n": 2, "kicker": "Executive summary", "title": "Direct and repeat bookings offer the clearest opportunity to reduce cancellations", "notes": "Bookings through travel agents and tour operators cancel most often: 45% at the city hotel, against 18% for direct bookings. Direct bookings also have the higher average daily rate at both hotels. At the resort it is 118 against 95.\n\nRepeat guests cancel far less than first-time guests: 6% against 29% at the resort.\n\nThese patterns still hold when the identical records are removed. They are associations, not proof of cause, so the recommendations are framed as tests with success measures.", "alt": "Executive summary. City hotel agent bookings cancel 45.1% against 18.2% for direct. Resort ADR is 118 for direct against 95 for agents. Resort repeat guests cancel 6.2% against 28.8% for first-time guests."}, {"n": 3, "kicker": "Methodology", "title": "Data preparation, analysis and validation", "notes": "I profiled all 119,390 source records before changing anything. Twelve documented cleaning decisions left 119,209 bookings for analysis.\n\nThe business metrics were calculated in Teradata SQL, then reproduced independently in Python. All 36 validation checks passed, and the Tableau dashboards were checked against the same results.", "alt": "Methodology: profiling 119,390 records, 12 cleaning decisions keeping 119,209, Teradata SQL analysis, independent Python validation with 36 checks passed, three Tableau dashboards."}, {"n": 4, "kicker": "Data quality", "title": "27% of records are identical, so every finding was tested both ways", "notes": "About 27% of records, 31,994 rows, match another record in every field. The data has no booking ID, so they can't be confirmed as duplicates. A tour operator booking several identical rooms would look exactly the same.\n\nThe choice matters. The city hotel's cancellation rate is 41.8% with these records and 30.1% without them. So I kept both versions, added a switch to the dashboards, and tested each main finding both ways.\n\nFour of the five findings hold. The exception is group bookings: their cancellation rate halves without the identical records, which suggests many group blocks are stored as repeated rows.", "alt": "Data quality: 31,994 identical records. City cancellation rate 41.8% with them, 30.1% without; resort 27.8% and 23.5%. Table: channel, timing, seasonality and repeat-guest findings hold without them; the group-booking finding does not."}, {"n": 5, "kicker": "Hotel performance", "title": "The city hotel receives nearly twice as many bookings and cancels more often", "notes": "The city hotel has 79,163 bookings, nearly twice the resort's 40,046, and cancels more often: 41.8% against 27.8%.\n\nThe city hotel's ADR is higher, 107 against 97. The resort's guests stay longer, so the two hotels sell a similar number of room nights.\n\nADR here is room revenue divided by room nights from completed stays. The data has no room count, so RevPAR and occupancy can't be calculated.", "alt": "Hotel performance: City Hotel 79,163 bookings, 41.8% cancelled, ADR 107, 134,468 room nights. Resort Hotel 40,046 bookings, 27.8% cancelled, ADR 97, 119,814 room nights."}, {"n": 6, "kicker": "Booking channels", "title": "Direct bookings cancel less and have a higher ADR than agent bookings", "notes": "Travel agents and tour operators bring most of the volume: 87% of city bookings and 72% of resort bookings. They also cancel most: 45% at the city hotel and 31% at the resort, against 17 to 18% for direct bookings. Direct bookings have the higher ADR at both hotels.\n\nAgent bookings tend to be made further ahead, so I compared channels within the same lead-time band. The gap remains in every band from 8 days to a year at both hotels.\n\nThese findings support more investment in direct booking, while keeping the agent relationships that bring most of the volume. They don't prove that moving a given booking to direct would change its outcome.", "alt": "Booking channels: cancellation rate and ADR by channel for both hotels. TA/TO cancels 45.1% (city) and 31.5% (resort); direct 18.2% and 16.9%. Direct ADR 116 and 118; TA/TO 107 and 95."}, {"n": 7, "kicker": "Group bookings", "title": "City hotel group bookings have a 69% cancellation rate, but the figure depends on identical records", "notes": "City hotel group bookings had a 69% cancellation rate, the highest of any market segment. Without the identical records, it falls to 34%, below online travel agents. That points to group blocks being stored as repeated rows, so the true group rate is somewhere in that range.\n\nNearly all reservations classified as Non Refund were also cancelled. These were concentrated in tour operator group bookings, suggesting that booking practices or data recording affect the result. Both points need confirming with the hotel before any change to deposit policy.", "alt": "Group bookings: City Hotel cancellation rate by segment, Groups highest at 68.9%, falling to 33.9% without identical records. 99.8% of Non Refund bookings were cancelled, concentrated in tour operator group bookings."}, {"n": 8, "kicker": "Cancellation timing", "title": "About two-thirds of cancellations happen more than 30 days before arrival", "notes": "At both hotels, about two-thirds of cancellations happen more than 30 days before arrival. About 12% happen in the final week.\n\nEarlier cancellations give the hotel more time to recover the booking through inventory management and targeted promotions. Late cancellations may carry more revenue risk, because there is less time to resell the room. The data has no rebooking or occupancy information, so it can't show how many released rooms were actually resold.\n\nThis chart counts cancelled bookings only. No-shows are part of the overall cancellation rate, but have no cancellation date.", "alt": "Cancellation timing: cancelled bookings by days before arrival. City 3,854 / 6,727 / 9,534 / 12,049; resort 1,263 / 2,639 / 3,433 / 3,494 for 0-7, 8-30, 31-90 and over 90 days."}, {"n": 9, "kicker": "Seasonality", "title": "Resort ADR peaks in August at nearly four times January", "notes": "In 2016, the only full year in the data, the resort's ADR ranged from 46 in January to 177 in August, nearly four times as much. The city hotel has much less seasonal variation: 77 in January and 120 at its September peak.\n\nRevenue is grouped by the month each stay began, not split across calendar nights.\n\nFor the resort, summer bookings carry far more value per night, so cancellation policies and demand forecasts should account for them.", "alt": "Seasonality: 2016 ADR by arrival month. Resort from 46 in January to 177 in August; city from 77 in January to 120 in September."}, {"n": 10, "kicker": "Repeat guests", "title": "Repeat guests have much lower cancellation rates", "notes": "Repeat guests make up only 2 to 4% of bookings, but cancel far less: 22% against 42% at the city hotel, and 6% against 29% at the resort.\n\nThey also book differently. About two-thirds of repeat-guest bookings come direct or through a corporate channel, against 11% of first-time bookings at the city hotel.\n\nThe data flags each booking as a repeat guest or not, but has no guest IDs, so this compares bookings rather than following customers over time. A loyalty incentive is worth testing, measured by the repeat-booking share and its cancellation rate.", "alt": "Repeat guests: city cancellation 42.3% first-time against 22.2% repeat; resort 28.8% against 6.2%. Repeat guests are 2.5% and 4.4% of bookings; 69% and 64% book direct or corporate."}, {"n": 11, "kicker": "Tableau dashboards", "title": "Interactive Tableau dashboards", "notes": "There are three dashboards: an overview, a cancellations view, and a season and guests view.\n\nA manager can compare hotels and booking channels, find the market segments and lead times with the most cancellations, explore revenue by month, and compare repeat with first-time guests. The switch in the corner shows every number with or without the identical records.", "alt": "Tableau overview dashboard: headline numbers by hotel, cancellation rate and ADR by booking channel, and a switch for identical records."}, {"n": 12, "kicker": "Recommendations", "title": "Business recommendations and success metrics", "notes": "I recommend four actions, each with a way to measure it.\n\nFirst, test a direct-booking incentive, and track the direct share, its cancellation rate and net revenue. Second, pilot a loyalty offer for returning guests, and track the repeat-booking share. Third, review group release deadlines and deposit terms at the city hotel, and confirm how Non Refund bookings are recorded. Fourth, build cancellation timing and seasonality into demand forecasts.\n\nAs a sense of scale: each one-point drop in the city hotel's agent cancellation rate would mean about 690 more completed stays, roughly 214 thousand in revenue over the period. That assumes the rooms would not otherwise have been resold, so it is an upper bound.", "alt": "Recommendations table: grow direct bookings, encourage repeat visits, reduce group cancellation risk, improve revenue planning, each with a proposed action and success metric. Illustrative scenario for a one-point drop in agent cancellations."}, {"n": 13, "kicker": "Appendix", "title": "Appendix: technical implementation and limitations", "notes": "This is a historical, exploratory analysis of two properties, and the results shouldn't be read as current industry conditions. The data has no room count, no booking or guest IDs, and names no currency. Only 2016 is a full year.\n\nThe Teradata work used QUALIFY to filter on a ranking without a subquery, volatile tables to reuse monthly totals, and window frames to compare each month with the same month a year earlier. The SQL, cleaning log and validation scripts are in the GitHub repository.", "alt": "Appendix: limitations of the data, and the Teradata SQL features used."}];
-document.getElementById('total').textContent = SLIDES.length;
 let i = 0;
-
-const el = {
-  img: document.getElementById('slide'),
-  kicker: document.getElementById('kicker'),
-  title: document.getElementById('title'),
-  script: document.getElementById('script'),
-  cur: document.getElementById('cur'),
-  prev: document.getElementById('prev'),
-  next: document.getElementById('next'),
-  dots: document.getElementById('dots'),
-};
-
+const $ = (id) => document.getElementById(id);
+$('total').textContent = SLIDES.length;
 SLIDES.forEach((s, idx) => {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = s.n;
-  b.addEventListener('click', () => show(idx));
-  el.dots.appendChild(b);
+  const o = document.createElement('option');
+  o.value = idx;
+  o.textContent = s.n + '. ' + s.title;
+  $('jump').appendChild(o);
 });
 
 function show(next) {
   i = Math.max(0, Math.min(SLIDES.length - 1, next));
   const s = SLIDES[i];
-  el.img.src = 'slides/slide-' + String(s.n).padStart(2, '0') + '.png';
-  el.img.alt = 'Slide ' + s.n + ': ' + s.title;
-  el.kicker.textContent = s.kicker;
-  el.title.textContent = s.title;
-  el.script.textContent = s.notes || 'No speaker notes for this slide.';
-  el.script.classList.toggle('empty', !s.notes);
-  el.cur.textContent = s.n;
-  el.prev.disabled = i === 0;
-  el.next.disabled = i === SLIDES.length - 1;
-  [...el.dots.children].forEach((b, idx) =>
-    b.setAttribute('aria-current', idx === i ? 'true' : 'false'));
-  location.hash = 'slide-' + s.n;
+  $('slide').src = 'slides/slide-' + String(s.n).padStart(2, '0') + '.png';
+  $('slide').alt = 'Slide ' + s.n + '. ' + s.alt;
+  $('kicker').textContent = s.kicker;
+  $('title').textContent = s.title;
+  $('script').textContent = s.notes;
+  $('cur').textContent = s.n;
+  $('jump').value = i;
+  $('prev').disabled = i === 0;
+  $('next').disabled = i === SLIDES.length - 1;
+  history.replaceState(null, '', '#slide-' + s.n);
 }
 
-el.prev.addEventListener('click', () => show(i - 1));
-el.next.addEventListener('click', () => show(i + 1));
+function toggleNotes() {
+  const open = $('notes').hidden;
+  $('notes').hidden = !open;
+  $('notesBtn').setAttribute('aria-pressed', String(open));
+  $('notesBtn').textContent = open ? 'Hide speaker notes' : 'Show speaker notes';
+}
+
+function fullScreen() {
+  if (document.fullscreenElement) { document.exitFullscreen(); }
+  else if ($('frame').requestFullscreen) { $('frame').requestFullscreen(); }
+}
+
+$('prev').addEventListener('click', () => show(i - 1));
+$('next').addEventListener('click', () => show(i + 1));
+$('jump').addEventListener('change', (e) => show(Number(e.target.value)));
+$('notesBtn').addEventListener('click', toggleNotes);
+$('full').addEventListener('click', fullScreen);
+$('frame').addEventListener('click', () => { if (document.fullscreenElement) show(i + 1); });
 document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'SELECT') return;
   if (e.key === 'ArrowLeft') { show(i - 1); }
   if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(i + 1); }
+  if (e.key === 'n' || e.key === 'N') { toggleNotes(); }
+  if (e.key === 'f' || e.key === 'F') { fullScreen(); }
 });
 
 const start = parseInt((location.hash.match(/slide-(\d+)/) || [])[1], 10);

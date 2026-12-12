@@ -3,183 +3,139 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hotel Cancellations and Revenue: Teradata SQL and Tableau</title>
-<meta name="description" content="Teradata SQL and Tableau analysis of 119,209 hotel bookings: which channels cancel most, which nights are worth most, and how repeat guests behave. Slides with the full speaker script.">
+<title>Hotel Booking Cancellations and Revenue Analysis | Michael Mueller</title>
+<meta name="description" content="Teradata SQL and Tableau analysis of 119,209 hotel bookings, validated independently in Python: cancellations by channel and segment, ADR by season, repeat-guest behavior, and recommendations with success metrics.">
 <style>
-  :root {
-    --ink: #13324d;
-    --ink-deep: #1a1a1a;
-    --mint: #1f5a8c;
-    --paper: #f6f8f8;
-    --line: #d8e2e2;
-    --muted: #404040;
-  }
+  :root { --navy: #13324d; --city: #1f5a8c; --resort: #c8581a; --ink: #1a1a1a; --muted: #404040; --line: #d9dde2; --paper: #f4f6f8; }
   * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font: 16px/1.65 "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
-    color: var(--ink-deep);
-    background: var(--paper);
-  }
-  header {
-    background: var(--ink);
-    color: #fff;
-    padding: 22px 28px;
-  }
-  header h1 { margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
-  header p { margin: 4px 0 0; font-size: 0.86rem; color: #d6e2ee; }
-  .wrap {
-    display: grid;
-    grid-template-columns: minmax(300px, 27rem) 1fr;
-    gap: 0;
-    min-height: calc(100vh - 84px);
-  }
-  .notes {
-    padding: 30px 28px 60px;
-    border-right: 1px solid var(--line);
-    background: #fff;
-  }
-  .kicker {
-    font-size: 0.72rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--mint);
-    font-weight: 700;
-    margin: 0 0 6px;
-  }
-  .notes h2 { margin: 0 0 20px; font-size: 1.3rem; line-height: 1.3; letter-spacing: -0.01em; }
-  .script { white-space: pre-wrap; color: #262626; }
-  .script.empty { color: var(--muted); font-style: italic; }
-  .stage {
-    padding: 30px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    align-items: center;
-    background: var(--paper);
-  }
-  .stage img {
-    width: 100%;
-    max-width: 1100px;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(7,44,51,.08), 0 12px 32px rgba(7,44,51,.14);
-    display: block;
-  }
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-    max-width: 1100px;
-  }
-  button {
-    font: inherit;
-    font-weight: 600;
-    padding: 9px 18px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: #fff;
-    color: var(--ink);
-    cursor: pointer;
-  }
-  button:hover:not(:disabled) { border-color: var(--mint); color: var(--mint); }
+  body { margin: 0; font: 16px/1.6 "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif; color: var(--ink); background: var(--paper); }
+  a { color: var(--city); }
+  header { background: var(--navy); color: #fff; padding: 22px 28px; display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; }
+  header h1 { margin: 0; font-size: 1.3rem; }
+  header .by { margin: 2px 0 0; color: #d6e2ee; font-size: .92rem; }
+  header nav { display: flex; gap: 10px; flex-wrap: wrap; }
+  header nav a { color: #fff; text-decoration: none; border: 1px solid #5d7d99; border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: .9rem; }
+  header nav a:hover { background: #fff; color: var(--navy); }
+  .summary { max-width: 1180px; margin: 0 auto; padding: 22px 28px 4px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; }
+  .summary p { margin: 0 0 8px; color: var(--muted); }
+  .summary ul { margin: 0; padding-left: 20px; color: var(--muted); }
+  .summary b { color: var(--ink); }
+  .stage { max-width: 1180px; margin: 0 auto; padding: 16px 28px 40px; }
+  .frame { background: #fff; border-radius: 8px; box-shadow: 0 2px 4px rgba(7,44,51,.08), 0 12px 32px rgba(7,44,51,.14); overflow: hidden; }
+  .frame img { width: 100%; display: block; }
+  .frame:fullscreen { display: flex; align-items: center; justify-content: center; background: #000; border-radius: 0; }
+  .frame:fullscreen img { width: auto; max-width: 100vw; max-height: 100vh; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+  button, select { font: inherit; font-weight: 600; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--navy); cursor: pointer; }
+  select { max-width: 100%; flex: 1 1 280px; font-weight: 500; border-radius: 10px; }
+  button:hover:not(:disabled), select:hover { border-color: var(--city); }
   button:disabled { opacity: .38; cursor: default; }
+  button[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
   .count { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .9rem; }
-  .dots { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
-  .dots button {
-    width: 26px; height: 26px; padding: 0; border-radius: 6px;
-    font-size: .72rem; color: var(--muted);
-  }
-  .dots button[aria-current="true"] {
-    background: var(--ink); color: #fff; border-color: var(--ink);
-  }
-  .hint { color: var(--muted); font-size: .82rem; margin: 0; }
-  @media (max-width: 900px) {
-    .wrap { grid-template-columns: 1fr; }
-    .notes { order: 2; border-right: none; border-top: 1px solid var(--line); }
-    .stage { order: 1; padding: 18px; }
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --paper: #0e1f23; --line: #1e3940; --muted: #b8c4cc; --ink-deep: #e8f2f2; }
-    body { color: var(--ink-deep); }
-    .notes { background: #13283a; }
-    .script { color: #cbdde0; }
-    button { background: #13283a; color: #e8f2f2; }
-    .dots button[aria-current="true"] { background: #7fb2dc; color: #0b2638; border-color: var(--mint); }
-  }
+  .notes { margin-top: 16px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 18px 22px; }
+  .notes[hidden] { display: none; }
+  .notes .kicker { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--city); font-weight: 700; margin: 0 0 4px; }
+  .notes h2 { margin: 0 0 10px; font-size: 1.1rem; }
+  .script { white-space: pre-wrap; color: #262626; margin: 0; }
+  .hint { color: var(--muted); font-size: .82rem; margin: 10px 0 0; }
+  @media (max-width: 800px) { .summary { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>Hotel Cancellations and Revenue: Teradata SQL and Tableau</h1>
-  <p>119,209 bookings at two hotels in Portugal &middot; why bookings cancel and which nights are worth the most &middot; <a href="https://github.com/mmueller03/hotel-cancellations-teradata-tableau" style="color:inherit">SQL, checks and Tableau workbook on GitHub</a></p>
+  <div>
+    <h1>Hotel Booking Cancellations and Revenue Analysis</h1>
+    <p class="by">Michael Mueller &middot; Teradata SQL, Python validation, Tableau</p>
+  </div>
+  <nav aria-label="Project links">
+    <a href="https://github.com/mmueller03/hotel-cancellations-teradata-tableau">GitHub repository</a>
+    <a href="reports/hotel_cancellations_revenue.twbx" download>Tableau workbook (.twbx)</a>
+    <a href="slides/hotel_cancellations_revenue_slides.pdf" download>Slides (PDF)</a>
+  </nav>
 </header>
 
-<div class="wrap">
-  <aside class="notes">
+<section class="summary" aria-label="Project summary">
+  <div>
+    <p>An analysis of <b>119,209 historical bookings</b> from a city hotel and a resort hotel in Portugal (2015 to 2017),
+    built in Teradata SQL, validated independently in Python (36 of 36 checks pass), and presented in three Tableau dashboards.</p>
+    <p>27% of records are identical, with no booking ID to tell them apart, so every main finding was tested with and without them.</p>
+  </div>
+  <ul>
+    <li>Agent bookings cancel at <b>45%</b> at the city hotel, against <b>18%</b> for direct bookings.</li>
+    <li>Repeat guests at the resort cancel at <b>6%</b>, against <b>29%</b> for first-time guests.</li>
+    <li>Resort ADR in August is nearly <b>four times</b> January.</li>
+  </ul>
+</section>
+
+<main class="stage">
+  <div class="frame" id="frame"><img id="slide" alt=""></div>
+  <div class="bar">
+    <button id="prev" type="button" aria-label="Previous slide">&larr;</button>
+    <button id="next" type="button" aria-label="Next slide">&rarr;</button>
+    <span class="count"><span id="cur">1</span> / <span id="total"></span></span>
+    <select id="jump" aria-label="Go to slide"></select>
+    <button id="notesBtn" type="button" aria-pressed="false" aria-controls="notes">Show speaker notes</button>
+    <button id="full" type="button">Full screen</button>
+  </div>
+  <section class="notes" id="notes" hidden aria-live="polite">
     <p class="kicker" id="kicker"></p>
     <h2 id="title"></h2>
-    <div class="script" id="script"></div>
-  </aside>
-
-  <main class="stage">
-    <img id="slide" alt="" >
-    <div class="bar">
-      <button id="prev" type="button">&larr; Prev</button>
-      <button id="next" type="button">Next &rarr;</button>
-      <span class="count"><span id="cur">1</span> / <span id="total"></span></span>
-      <div class="dots" id="dots"></div>
-    </div>
-    <p class="hint">Use the arrow keys to move between slides.</p>
-  </main>
-</div>
+    <p class="script" id="script"></p>
+  </section>
+  <p class="hint">Arrow keys move between slides. N shows or hides the speaker notes. F goes full screen.</p>
+</main>
 
 <script>
 const SLIDES = /*SLIDES*/[];
-document.getElementById('total').textContent = SLIDES.length;
 let i = 0;
-
-const el = {
-  img: document.getElementById('slide'),
-  kicker: document.getElementById('kicker'),
-  title: document.getElementById('title'),
-  script: document.getElementById('script'),
-  cur: document.getElementById('cur'),
-  prev: document.getElementById('prev'),
-  next: document.getElementById('next'),
-  dots: document.getElementById('dots'),
-};
-
+const $ = (id) => document.getElementById(id);
+$('total').textContent = SLIDES.length;
 SLIDES.forEach((s, idx) => {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = s.n;
-  b.addEventListener('click', () => show(idx));
-  el.dots.appendChild(b);
+  const o = document.createElement('option');
+  o.value = idx;
+  o.textContent = s.n + '. ' + s.title;
+  $('jump').appendChild(o);
 });
 
 function show(next) {
   i = Math.max(0, Math.min(SLIDES.length - 1, next));
   const s = SLIDES[i];
-  el.img.src = 'slides/slide-' + String(s.n).padStart(2, '0') + '.png';
-  el.img.alt = 'Slide ' + s.n + ': ' + s.title;
-  el.kicker.textContent = s.kicker;
-  el.title.textContent = s.title;
-  el.script.textContent = s.notes || 'No speaker notes for this slide.';
-  el.script.classList.toggle('empty', !s.notes);
-  el.cur.textContent = s.n;
-  el.prev.disabled = i === 0;
-  el.next.disabled = i === SLIDES.length - 1;
-  [...el.dots.children].forEach((b, idx) =>
-    b.setAttribute('aria-current', idx === i ? 'true' : 'false'));
-  location.hash = 'slide-' + s.n;
+  $('slide').src = 'slides/slide-' + String(s.n).padStart(2, '0') + '.png';
+  $('slide').alt = 'Slide ' + s.n + '. ' + s.alt;
+  $('kicker').textContent = s.kicker;
+  $('title').textContent = s.title;
+  $('script').textContent = s.notes;
+  $('cur').textContent = s.n;
+  $('jump').value = i;
+  $('prev').disabled = i === 0;
+  $('next').disabled = i === SLIDES.length - 1;
+  history.replaceState(null, '', '#slide-' + s.n);
 }
 
-el.prev.addEventListener('click', () => show(i - 1));
-el.next.addEventListener('click', () => show(i + 1));
+function toggleNotes() {
+  const open = $('notes').hidden;
+  $('notes').hidden = !open;
+  $('notesBtn').setAttribute('aria-pressed', String(open));
+  $('notesBtn').textContent = open ? 'Hide speaker notes' : 'Show speaker notes';
+}
+
+function fullScreen() {
+  if (document.fullscreenElement) { document.exitFullscreen(); }
+  else if ($('frame').requestFullscreen) { $('frame').requestFullscreen(); }
+}
+
+$('prev').addEventListener('click', () => show(i - 1));
+$('next').addEventListener('click', () => show(i + 1));
+$('jump').addEventListener('change', (e) => show(Number(e.target.value)));
+$('notesBtn').addEventListener('click', toggleNotes);
+$('full').addEventListener('click', fullScreen);
+$('frame').addEventListener('click', () => { if (document.fullscreenElement) show(i + 1); });
 document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'SELECT') return;
   if (e.key === 'ArrowLeft') { show(i - 1); }
   if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(i + 1); }
+  if (e.key === 'n' || e.key === 'N') { toggleNotes(); }
+  if (e.key === 'f' || e.key === 'F') { fullScreen(); }
 });
 
 const start = parseInt((location.hash.match(/slide-(\d+)/) || [])[1], 10);
