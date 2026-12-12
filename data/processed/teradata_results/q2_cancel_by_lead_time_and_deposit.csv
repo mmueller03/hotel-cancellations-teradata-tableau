@@ -1,0 +1,36 @@
+hotel,lead_time_band,lead_time_band_order,deposit_type,bookings,cancelled_bookings,cancellation_rate
+City Hotel,0-7 days,1,No Deposit,10621,1230,0.1158
+City Hotel,0-7 days,1,Non Refund,80,73,0.9125
+City Hotel,0-7 days,1,Refundable,2,1,0.5000
+City Hotel,8-30 days,2,No Deposit,12078,3420,0.2832
+City Hotel,8-30 days,2,Non Refund,460,458,0.9957
+City Hotel,8-30 days,2,Refundable,3,2,0.6667
+City Hotel,31-90 days,3,No Deposit,18573,6106,0.3288
+City Hotel,31-90 days,3,Non Refund,2197,2192,0.9977
+City Hotel,31-90 days,3,Refundable,6,2,0.3333
+City Hotel,91-180 days,4,No Deposit,14751,5295,0.3590
+City Hotel,91-180 days,4,Non Refund,3449,3443,0.9983
+City Hotel,91-180 days,4,Refundable,6,6,1.0000
+City Hotel,181-365 days,5,No Deposit,9297,3996,0.4298
+City Hotel,181-365 days,5,Non Refund,4934,4930,0.9992
+City Hotel,181-365 days,5,Refundable,3,3,1.0000
+City Hotel,Over 1 year,6,No Deposit,955,174,0.1822
+City Hotel,Over 1 year,6,Non Refund,1748,1748,1.0000
+Resort Hotel,0-7 days,1,No Deposit,8887,551,0.0620
+Resort Hotel,0-7 days,1,Non Refund,41,30,0.7317
+Resort Hotel,0-7 days,1,Refundable,4,0,0.0000
+Resort Hotel,8-30 days,2,No Deposit,6345,1382,0.2178
+Resort Hotel,8-30 days,2,Non Refund,34,19,0.5588
+Resort Hotel,8-30 days,2,Refundable,25,2,0.0800
+Resort Hotel,31-90 days,3,No Deposit,8542,2630,0.3079
+Resort Hotel,31-90 days,3,Non Refund,209,209,1.0000
+Resort Hotel,31-90 days,3,Refundable,2,2,1.0000
+Resort Hotel,91-180 days,4,No Deposit,7490,2463,0.3288
+Resort Hotel,91-180 days,4,Non Refund,638,599,0.9389
+Resort Hotel,91-180 days,4,Refundable,86,13,0.1512
+Resort Hotel,181-365 days,5,No Deposit,6597,2333,0.3536
+Resort Hotel,181-365 days,5,Non Refund,680,676,0.9941
+Resort Hotel,181-365 days,5,Refundable,22,4,0.1818
+Resort Hotel,Over 1 year,6,No Deposit,324,89,0.2747
+Resort Hotel,Over 1 year,6,Non Refund,117,117,1.0000
+Resort Hotel,Over 1 year,6,Refundable,3,1,0.3333

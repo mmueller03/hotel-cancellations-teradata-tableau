@@ -1,0 +1,10 @@
+# The source file belongs to its publisher. Download it with the steps in docs/02_data_sources.md.
+data/raw/*
+!data/raw/README.md
+__pycache__/
+*.pyc
+
+reports/*.twb
+reports/screenshots/before_polish/
+data/processed/tableau/tableau_fact_bookings.csv
+.venv/

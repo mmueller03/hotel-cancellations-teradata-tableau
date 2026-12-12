@@ -1,0 +1,36 @@
+hotel,lead_time_band,deposit_type,bookings,cancelled_bookings,cancellation_rate
+City Hotel,0-7 days,No Deposit,10621,1230,0.11580830430279634
+City Hotel,0-7 days,Non Refund,80,73,0.9125
+City Hotel,0-7 days,Refundable,2,1,0.5
+City Hotel,181-365 days,No Deposit,9297,3996,0.4298160696999032
+City Hotel,181-365 days,Non Refund,4934,4930,0.999189298743413
+City Hotel,181-365 days,Refundable,3,3,1.0
+City Hotel,31-90 days,No Deposit,18573,6106,0.32875679750174985
+City Hotel,31-90 days,Non Refund,2197,2192,0.9977241693218024
+City Hotel,31-90 days,Refundable,6,2,0.3333333333333333
+City Hotel,8-30 days,No Deposit,12078,3420,0.28315946348733234
+City Hotel,8-30 days,Non Refund,460,458,0.9956521739130435
+City Hotel,8-30 days,Refundable,3,2,0.6666666666666666
+City Hotel,91-180 days,No Deposit,14751,5295,0.35895871466341267
+City Hotel,91-180 days,Non Refund,3449,3443,0.9982603653232821
+City Hotel,91-180 days,Refundable,6,6,1.0
+City Hotel,Over 1 year,No Deposit,955,174,0.18219895287958116
+City Hotel,Over 1 year,Non Refund,1748,1748,1.0
+Resort Hotel,0-7 days,No Deposit,8887,551,0.062000675143467986
+Resort Hotel,0-7 days,Non Refund,41,30,0.7317073170731707
+Resort Hotel,0-7 days,Refundable,4,0,0.0
+Resort Hotel,181-365 days,No Deposit,6597,2333,0.35364559648324995
+Resort Hotel,181-365 days,Non Refund,680,676,0.9941176470588236
+Resort Hotel,181-365 days,Refundable,22,4,0.18181818181818182
+Resort Hotel,31-90 days,No Deposit,8542,2630,0.30789042378834
+Resort Hotel,31-90 days,Non Refund,209,209,1.0
+Resort Hotel,31-90 days,Refundable,2,2,1.0
+Resort Hotel,8-30 days,No Deposit,6345,1382,0.2178092986603625
+Resort Hotel,8-30 days,Non Refund,34,19,0.5588235294117647
+Resort Hotel,8-30 days,Refundable,25,2,0.08
+Resort Hotel,91-180 days,No Deposit,7490,2463,0.3288384512683578
+Resort Hotel,91-180 days,Non Refund,638,599,0.9388714733542319
+Resort Hotel,91-180 days,Refundable,86,13,0.1511627906976744
+Resort Hotel,Over 1 year,No Deposit,324,89,0.27469135802469136
+Resort Hotel,Over 1 year,Non Refund,117,117,1.0
+Resort Hotel,Over 1 year,Refundable,3,1,0.3333333333333333

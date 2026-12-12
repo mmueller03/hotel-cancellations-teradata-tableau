@@ -1,0 +1,9 @@
+check_name,rows_found
+"ADR above 1,000",1
+ADR of zero on a completed stay with nights,1066
+is_canceled disagrees with reservation_status,0
+market_segment or distribution_channel is Undefined,5
+meal is Undefined,1169
+negative ADR,1
+zero guests (adults + children + babies = 0),180
+zero nights (weekend + week nights = 0),715

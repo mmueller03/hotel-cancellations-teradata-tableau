@@ -1,0 +1,7 @@
+hotel,country,bookings,revenue,cancellation_rate,revenue_rank
+City Hotel,FRA,8791,2527062.07,0.1959,1
+City Hotel,PRT,30861,2225560.68,0.6503,2
+City Hotel,DEU,6082,1685945.89,0.1763,3
+Resort Hotel,PRT,17622,3314871.04,0.4221,1
+Resort Hotel,GBR,6812,2811871.34,0.1308,2
+Resort Hotel,ESP,3956,1243730.46,0.2151,3

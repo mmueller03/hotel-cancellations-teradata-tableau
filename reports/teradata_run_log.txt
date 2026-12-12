@@ -1,0 +1,46 @@
+First full run, 2026-12-02 (copied from the terminal; this run wrote the log before logs were appended)
+Host: (ClearScape environment host, removed)
+User: demo_user
+Teradata version: 20.00.24.60
+LOAD hotel_bookings_raw: 119,390 rows in 13.2s (CSV has 119,390)
+All statements in 01-05 ran. Validation: 35 of 36 checks passed; profile_missing_markers label "children" was cut to "child" (UNION column width). Fixed in sql/02_profile_raw.sql and rerun below with --start-at 2.
+
+Teradata run, 2026-12-02 07:49
+Host: (ClearScape environment host, removed)
+User: demo_user
+
+Teradata version: 20.00.24.60
+
+== 02_profile_raw.sql
+   profile_row_counts: 2 rows -> data\processed\teradata_results\profile_row_counts.csv (0.2s)
+   profile_missing_markers: 4 rows -> data\processed\teradata_results\profile_missing_markers.csv (0.3s)
+   profile_exact_duplicates: 1 rows -> data\processed\teradata_results\profile_exact_duplicates.csv (3.9s)
+   profile_odd_values: 8 rows -> data\processed\teradata_results\profile_odd_values.csv (0.6s)
+   profile_arrival_months: 52 rows -> data\processed\teradata_results\profile_arrival_months.csv (0.1s)
+
+== 03_clean.sql
+   DROP TABLE hotel_bookings_clean  (0.4s)
+   CREATE TABLE hotel_bookings_clean AS (  (5.1s)
+   COLLECT STATISTICS COLUMN (booking_id), COLUMN (hotel), COLUMN (arriva  (0.8s)
+
+== 04_analysis.sql
+   q1_hotel_overview: 2 rows -> data\processed\teradata_results\q1_hotel_overview.csv (0.2s)
+   q2_cancel_by_channel: 9 rows -> data\processed\teradata_results\q2_cancel_by_channel.csv (0.2s)
+   q2_cancel_by_segment: 14 rows -> data\processed\teradata_results\q2_cancel_by_segment.csv (0.2s)
+   q2_cancel_by_lead_time_and_deposit: 35 rows -> data\processed\teradata_results\q2_cancel_by_lead_time_and_deposit.csv (0.2s)
+   q2_cancel_timing: 8 rows -> data\processed\teradata_results\q2_cancel_timing.csv (0.2s)
+   CREATE VOLATILE TABLE vt_monthly AS (  (0.2s)
+   q3_monthly: 52 rows -> data\processed\teradata_results\q3_monthly.csv (0.1s)
+   q3_peak_month_per_year: 2 rows -> data\processed\teradata_results\q3_peak_month_per_year.csv (0.1s)
+   q3_low_month_per_year: 2 rows -> data\processed\teradata_results\q3_low_month_per_year.csv (0.1s)
+   q4_repeat_guests: 4 rows -> data\processed\teradata_results\q4_repeat_guests.csv (0.2s)
+   q4_cancel_by_past_cancellations: 6 rows -> data\processed\teradata_results\q4_cancel_by_past_cancellations.csv (0.4s)
+   q5_top_countries: 6 rows -> data\processed\teradata_results\q5_top_countries.csv (0.2s)
+   q6_duplicate_sensitivity: 2 rows -> data\processed\teradata_results\q6_duplicate_sensitivity.csv (0.3s)
+   DROP TABLE vt_monthly  (0.1s)
+
+== 05_export_for_tableau.sql
+   tableau_fact_bookings: 119,209 rows -> data\processed\tableau\tableau_fact_bookings.csv (0.9s)
+   tableau_excluded_rows: 2 rows -> data\processed\tableau\tableau_excluded_rows.csv (0.2s)
+
+Done. Next: python scripts/04_validate_results.py

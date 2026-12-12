@@ -1,0 +1,46 @@
+VALIDATION REPORT
+
+1. Teradata raw table reconciles to the CSV
+   [PASS] Row count equals the CSV (119,390)
+   [PASS] Row count per hotel equals the CSV
+   [PASS] source_row runs 1 to 119,390 with no gaps
+   [PASS] Counts of 'NULL' and 'NA' text match the CSV in all 4 columns
+   [PASS] Exact-copy count matches pandas (31,994)
+   [PASS] 26 arrival months for each hotel (July 2015 to August 2017)
+   [PASS] Bookings by arrival month add up to the CSV
+
+2. Teradata results match the Python answer key
+   [PASS] q1_hotel_overview (2 rows, 9 measures)
+   [PASS] q2_cancel_by_channel (9 rows, 6 measures)
+   [PASS] q2_cancel_by_segment (14 rows, 6 measures)
+   [PASS] q2_cancel_by_lead_time_and_deposit (35 rows, 3 measures)
+   [PASS] q2_cancel_timing (8 rows, 2 measures)
+   [PASS] q3_monthly (52 rows, 7 measures)
+   [PASS] q3_peak_month_per_year (2 rows, 3 measures)
+   [PASS] q3_low_month_per_year (2 rows, 3 measures)
+   [PASS] q4_repeat_guests (4 rows, 9 measures)
+   [PASS] q4_cancel_by_past_cancellations (6 rows, 2 measures)
+   [PASS] q5_top_countries (6 rows, 4 measures)
+   [PASS] q6_duplicate_sensitivity (2 rows, 6 measures)
+   [PASS] tableau_excluded_rows (2 rows, 1 measures)
+
+3. Tableau tables
+   [PASS] fact_bookings has 119,209 rows (all rows less the 181 excluded)
+   [PASS] booking_id is unique
+   [PASS] Bookings per hotel equal the headline table
+   [PASS] Room nights sold per hotel equal the headline table
+   [PASS] Revenue per hotel equals the headline table (to the cent)
+   [PASS] Revenue and room nights appear only on stays that checked out
+   [PASS] Revenue equals ADR x nights on every completed stay
+   [PASS] is_canceled is 1 exactly when the status is Canceled or No-Show
+   [PASS] Total nights equal weekend plus week nights
+   [PASS] Every booking has at least one guest and an ADR of zero or more
+   [PASS] Arrival dates fall between 2015-07-01 and 2017-08-31
+   [PASS] arrival_month_start is the first day of the arrival month
+   [PASS] Cancellation lead time is never negative
+   [PASS] lead_time_band_order agrees with lead_time on every row
+   [PASS] No blanks in the columns the dashboard filters or sums on
+   [PASS] Exact copies flagged in the fact table equal the cleaned count
+
+36 checks, 36 passed, 0 failed
+ALL CHECKS PASSED

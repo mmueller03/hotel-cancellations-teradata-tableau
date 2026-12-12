@@ -1,0 +1,7 @@
+hotel,previous_cancellations_group,bookings,cancellation_rate
+City Hotel,0,73779,0.3804
+City Hotel,1,5152,0.9631
+City Hotel,2 or more,232,0.2328
+Resort Hotel,0,38951,0.2618
+Resort Hotel,1,896,0.8371
+Resort Hotel,2 or more,199,0.8744

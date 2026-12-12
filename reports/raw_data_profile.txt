@@ -1,0 +1,62 @@
+RAW DATA PROFILE: data/raw/hotels.csv
+Nothing in the file is changed by this script.
+
+SHA-256 checksum   7c2ae42a7353905ea136e5c2287f17c92c5435826598bfbb8491c6f0c7b1fc06
+Matches expected   yes
+Rows               119,390 (expected 119,390)
+Columns            32
+Bookings by hotel  City Hotel 79,330, Resort Hotel 40,060
+
+1. MISSING VALUES
+No cell is empty. Instead the file writes missing values as text:
+   children   'NA' in       4 rows (0.0%)
+   country    'NULL' in     488 rows (0.4%)
+   agent      'NULL' in  16,340 rows (13.7%)
+   company    'NULL' in 112,593 rows (94.3%)
+
+2. DUPLICATES
+   Rows identical to an earlier row in all 32 columns: 31,994 (26.8%)
+   The file has no booking ID, so a true double entry cannot be told apart from
+   several identical rooms booked together (for example a tour group).
+
+3. RANGES
+   lead_time                  min        0   median       69   max      737
+   stays_in_weekend_nights    min        0   median        1   max       19
+   stays_in_week_nights       min        0   median        2   max       50
+   adults                     min        0   median        2   max       55
+   children                   min        0   median        0   max       10
+   babies                     min        0   median        0   max       10
+   adr                        min    -6.38   median   94.575   max     5400
+   days_in_waiting_list       min        0   median        0   max      391
+   previous_cancellations     min        0   median        0   max       26
+
+4. VALUES THAT NEED A DECISION
+   zero guests (adults + children + babies = 0)               180
+   zero nights (weekend + week nights = 0)                    715
+   negative ADR                                                 1
+   ADR above 1,000                                              1
+   ADR of zero on a completed stay with nights              1,066
+   is_canceled disagrees with reservation_status                0
+   market_segment or distribution_channel is Undefined          5
+   meal is Undefined                                        1,169
+   The ADR above 1,000 is 5,400.00 on a City Hotel booking with status Canceled.
+   The negative ADR is -6.38 on a Resort Hotel booking with status Check-Out.
+
+5. CATEGORIES
+   hotel: City Hotel 79,330, Resort Hotel 40,060
+   reservation_status: Check-Out 75,166, Canceled 43,017, No-Show 1,207
+   distribution_channel: TA/TO 97,870, Direct 14,645, Corporate 6,677, GDS 193, Undefined 5
+   market_segment: Online TA 56,477, Offline TA/TO 24,219, Groups 19,811, Direct 12,606, Corporate 5,295, Complementary 743, Aviation 237, Undefined 2
+   deposit_type: No Deposit 104,641, Non Refund 14,587, Refundable 162
+   customer_type: Transient 89,613, Transient-Party 25,124, Contract 4,076, Group 577
+   meal: BB 92,310, HB 14,463, SC 10,650, Undefined 1,169, FB 798
+   is_repeated_guest: 0 115,580, 1 3,810
+   country: 178 values (including NULL); top 5: PRT 48,590, GBR 12,129, FRA 10,415, ESP 8,568, DEU 7,287
+
+6. DATES COVERED
+   Arrivals from 2015-07 to 2017-08, 26 months
+   City Hotel: 26 distinct months
+   Resort Hotel: 26 distinct months
+   2015 has July to December only and 2017 has January to August only.
+   Only 2016 is a full calendar year.
+   reservation_status_date runs from 2014-10-17 to 2017-09-14

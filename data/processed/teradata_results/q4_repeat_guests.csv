@@ -1,0 +1,5 @@
+hotel,guest_type,bookings,share_of_bookings,cancellation_rate,avg_lead_time_days,avg_nights_per_stay,revenue_per_room_night,avg_special_requests,share_booked_direct_or_corporate,revenue
+City Hotel,First-time guest,77186,0.9750,0.4229,111.8,2.96,107.58,0.54,0.1137,14203900.07
+City Hotel,Repeat guest,1977,0.0250,0.2221,36.6,1.58,74.58,0.63,0.6874,181441.93
+Resort Hotel,First-time guest,38269,0.9556,0.2877,95.8,4.26,97.20,0.62,0.2610,11298466.56
+Resort Hotel,Repeat guest,1777,0.0444,0.0625,24.8,2.15,84.68,0.62,0.6404,303167.47

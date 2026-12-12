@@ -1,0 +1,3 @@
+hotel,bookings_all_rows,bookings_without_copies,cancellation_rate_all_rows,cancellation_rate_without_copies,rprn_all_rows,rprn_without_copies
+City Hotel,79163,53274,0.4179,0.3010,106.98,109.32
+Resort Hotel,40046,33955,0.2777,0.2348,96.83,99.13

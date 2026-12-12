@@ -1,0 +1,15 @@
+hotel,market_segment,bookings,cancelled_bookings,cancellation_rate,room_nights_sold,revenue,revenue_per_room_night
+City Hotel,Online TA,38679,14487,0.3745,74976,8755281.19,116.77
+City Hotel,Offline TA/TO,16712,7166,0.4288,28646,2553778.69,89.15
+City Hotel,Groups,13959,9620,0.6892,11458,980761.46,85.60
+City Hotel,Direct,6072,1056,0.1739,13666,1656253.90,121.20
+City Hotel,Corporate,2977,640,0.2150,4311,365655.40,84.82
+City Hotel,Complementary,527,56,0.1063,719,2743.00,3.82
+City Hotel,Aviation,235,52,0.2213,692,70868.36,102.41
+City Hotel,Undefined,2,2,1.0000,0,0.00,
+Resort Hotel,Online TA,17729,6248,0.3524,43746,4951857.90,113.20
+Resort Hotel,Offline TA/TO,7470,1136,0.1521,39094,3105513.25,79.44
+Resort Hotel,Direct,6510,878,0.1349,19048,2441588.50,128.18
+Resort Hotel,Groups,5831,2474,0.4243,13361,888368.06,66.49
+Resort Hotel,Corporate,2305,351,0.1523,4198,212236.79,50.56
+Resort Hotel,Complementary,201,33,0.1642,367,2069.53,5.64
