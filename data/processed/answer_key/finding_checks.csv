@@ -1,0 +1,33 @@
+finding,hotel,measure,all rows,without identical rows
+1 Channels,City Hotel,ADR Direct,115.99453557585825,116.86453240114268
+1 Channels,City Hotel,ADR TA/TO,106.69075032794053,109.29376045197739
+1 Channels,City Hotel,cancel rate Direct,0.1822492221069788,0.16033685601056802
+1 Channels,City Hotel,cancel rate TA/TO,0.4507997849806047,0.3306331848251654
+1 Channels,Resort Hotel,ADR Direct,118.01382928459995,121.42077374260718
+1 Channels,Resort Hotel,ADR TA/TO,94.75153154740923,96.57347333461225
+1 Channels,Resort Hotel,cancel rate Direct,0.1685536191324259,0.1380310279831811
+1 Channels,Resort Hotel,cancel rate TA/TO,0.31491407033438223,0.2727568534938583
+2 Groups,City Hotel,cancel rate Groups,0.6891611146930295,0.33867888507063765
+2 Groups,City Hotel,highest-cancelling segment,Groups,Online TA
+2 Groups,Resort Hotel,cancel rate Groups,0.42428399931401134,0.19331016507384882
+2 Groups,Resort Hotel,highest-cancelling segment,Groups,Online TA
+3 Timing,City Hotel,no-shows (not in the timing chart),915,747
+3 Timing,City Hotel,share cancelled 0-7 days ahead,0.11982340504912324,0.17994505494505494
+3 Timing,City Hotel,share cancelled more than 30 days ahead,0.6710297226713096,0.5404238618524333
+3 Timing,Resort Hotel,no-shows (not in the timing chart),291,266
+3 Timing,Resort Hotel,share cancelled 0-7 days ahead,0.1166312678917721,0.12727036844836534
+3 Timing,Resort Hotel,share cancelled more than 30 days ahead,0.6396712531166313,0.5948365334717177
+4 Season 2016,City Hotel,low month,1,1
+4 Season 2016,City Hotel,peak ADR / low ADR,1.5700514550456939,1.616057213200185
+4 Season 2016,City Hotel,peak month,9,9
+4 Season 2016,Resort Hotel,low month,1,1
+4 Season 2016,Resort Hotel,peak ADR / low ADR,3.848192529190042,3.87253547609353
+4 Season 2016,Resort Hotel,peak month,8,8
+5 Repeat guests,City Hotel,cancel rate first-time,0.4228746145674086,0.3070112559815565
+5 Repeat guests,City Hotel,cancel rate repeat,0.22205361659079415,0.11345805672902837
+5 Repeat guests,City Hotel,first-time share booked Direct only,0.08282590107014226,0.11066121626595889
+5 Repeat guests,City Hotel,repeat share booked Direct only,0.1800708143651998,0.2076041038020519
+5 Repeat guests,Resort Hotel,cancel rate first-time,0.28767409652721526,0.24503085366988123
+5 Repeat guests,Resort Hotel,cancel rate repeat,0.062464828362408555,0.04220398593200469
+5 Repeat guests,Resort Hotel,first-time share booked Direct only,0.19044134939507174,0.19634717355576917
+5 Repeat guests,Resort Hotel,repeat share booked Direct only,0.32245357343837927,0.3311840562719812

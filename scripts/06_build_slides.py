@@ -21,6 +21,7 @@ OUT = ROOT / "slides"
 CITY, RESORT = "#1f5a8c", "#c8581a"   # same hotel colours as the Tableau workbook
 INK, MUTED, FAINT, LINE = "#1a1a1a", "#404040", "#595959", "#d9dde2"
 NAVY = "#13324d"
+AUTHOR = "Michael Mueller"
 W, H = 1600, 900
 
 
@@ -129,353 +130,389 @@ def legend():
 
 # ---------- the slides ----------
 SLIDES: list[dict] = []
+checks = {(r["finding"], r["hotel"], r["measure"]): r for r in rows("finding_checks.csv")}
 
 
-def slide(kicker, title, body, notes):
-    SLIDES.append({"n": len(SLIDES) + 1, "kicker": kicker, "title": title, "body": body, "notes": notes.strip()})
+def chk(finding, hotel, measure, scenario):
+    return checks[(finding, hotel, measure)][scenario]
+
+
+ALL, NODUP = "all rows", "without identical rows"
+
+
+def slide(kicker, title, body, notes, alt):
+    SLIDES.append({"n": len(SLIDES) + 1, "kicker": kicker, "title": title, "body": body,
+                   "notes": " ".join(notes.split()) if "\n\n" not in notes else "\n\n".join(
+                       " ".join(p.split()) for p in notes.strip().split("\n\n")),
+                   "alt": alt})
 
 
 c, r = overview["City Hotel"], overview["Resort Hotel"]
 total_bookings = int(f(c, "bookings") + f(r, "bookings"))
 
-slide("", "Hotel cancellations and revenue", f"""
+# 1 ---------------------------------------------------------------
+slide("", "Hotel Booking Cancellations and Revenue Analysis", f"""
 <div class='cover'>
-  <p class='kick'>Portfolio project &middot; Teradata SQL &middot; Tableau &middot; Python</p>
-  <h1>Why two hotels lose bookings, and where their most valuable nights come from</h1>
-  <p class='sub'>{total_bookings:,} real bookings &middot; a city hotel and a resort hotel in Portugal &middot; arrivals July 2015 to August 2017</p>
+  <p class='kick'>Portfolio project &middot; {AUTHOR}</p>
+  <h1>Hotel Booking Cancellations and Revenue Analysis</h1>
+  <p class='sub'>{total_bookings:,} historical bookings from a city hotel and a resort hotel in Portugal, arrivals July 2015 to August 2017</p>
+  <p class='sub'>Teradata SQL &middot; independent Python validation &middot; Tableau</p>
   <div class='strip'><span style='background:{CITY}'></span><span style='background:{RESORT}'></span></div>
 </div>""", """
-This project looks at real booking data from two hotels in Portugal, a city hotel and a resort hotel.
-There are about 119,000 bookings, with arrivals from July 2015 to August 2017.
+This project analyzes 119,209 historical bookings from a city hotel and a resort hotel in Portugal,
+with arrivals from July 2015 to August 2017. The goal is to find where cancellations come from,
+which bookings bring the highest nightly revenue, and how guest behavior differs.
 
-The question a hotel revenue manager would ask is simple:
-we lose a lot of rooms to cancellations, so where do they come from,
-and which bookings bring the most valuable nights?
+I built the analysis in Teradata SQL, validated every result independently in Python,
+and presented it in three Tableau dashboards.
+""", "Title slide: Hotel Booking Cancellations and Revenue Analysis by Michael Mueller. "
+     "119,209 bookings, two hotels in Portugal, 2015 to 2017. Teradata SQL, Python validation, Tableau.")
 
-I did the loading, cleaning and analysis in Teradata SQL,
-checked every result against a separate Python calculation,
-and built the dashboards in Tableau.
-""")
-
+# 2 ---------------------------------------------------------------
 ta_c, ta_r = channel[("City Hotel", "TA/TO")], channel[("Resort Hotel", "TA/TO")]
 dr_c, dr_r = channel[("City Hotel", "Direct")], channel[("Resort Hotel", "Direct")]
-rp_r, ft_r = repeat[("Resort Hotel", "Repeat guest")], repeat[("Resort Hotel", "First-time guest")]
-slide("The answer", "Cancellations come from agents and groups; direct and repeat guests are the better bet", f"""
+rp_c, rp_r = repeat[("City Hotel", "Repeat guest")], repeat[("Resort Hotel", "Repeat guest")]
+ft_c, ft_r = repeat[("City Hotel", "First-time guest")], repeat[("Resort Hotel", "First-time guest")]
+slide("Executive summary", "Direct and repeat bookings offer the clearest opportunity to reduce cancellations", f"""
 <div class='cards'>
-  <div class='card'><div class='big'>{pct(f(ta_c, 'cancellation_rate'))}</div>
-    <p>of City Hotel bookings through <b>travel agents and tour operators</b> are cancelled, against {pct(f(dr_c, 'cancellation_rate'))} for direct bookings.</p></div>
+  <div class='card'><div class='big'>{pct(f(ta_c, 'cancellation_rate'))} <small>vs</small> {pct(f(dr_c, 'cancellation_rate'))}</div>
+    <p>Cancellation rate at the city hotel for <b>travel agent and tour operator</b> bookings, against <b>direct</b> bookings.</p></div>
   <div class='card'><div class='big'>{f(dr_r, 'revenue_per_room_night'):.0f} <small>vs</small> {f(ta_r, 'revenue_per_room_night'):.0f}</div>
-    <p>Revenue per room night at the resort for <b>direct</b> bookings against agent bookings. Direct nights are worth more at both hotels.</p></div>
-  <div class='card'><div class='big'>{pct(f(rp_r, 'cancellation_rate'))}</div>
-    <p>of <b>repeat guests</b> at the resort cancel, against {pct(f(ft_r, 'cancellation_rate'))} of first-time guests.</p></div>
+    <p>Resort <b>ADR</b> for direct bookings against agent bookings. Direct bookings have the higher ADR at both hotels.</p></div>
+  <div class='card'><div class='big'>{pct(f(rp_r, 'cancellation_rate'))} <small>vs</small> {pct(f(ft_r, 'cancellation_rate'))}</div>
+    <p>Cancellation rate at the resort for <b>repeat guests</b>, against first-time guests.</p></div>
 </div>
-<p class='take'><b>Recommendation:</b> win more direct and repeat bookings, tighten the terms on group blocks at the city hotel,
-and plan for cancellations by how far ahead they happen.</p>""", """
-Here is the short answer before the detail.
+<p class='take'><b>Proposed actions:</b> test direct-booking and loyalty incentives, review group-block terms at the city hotel,
+and build cancellation timing and seasonality into forecasts.</p>""", """
+Bookings through travel agents and tour operators cancel most often: 45% at the city hotel, against 18% for direct bookings.
+Direct bookings also have the higher average daily rate at both hotels. At the resort it is 118 against 95.
 
-Most cancellations come from bookings made through travel agents and tour operators.
-At the city hotel, 45% of those bookings are cancelled. Direct bookings cancel at about 18%.
+Repeat guests cancel far less than first-time guests: 6% against 29% at the resort.
 
-Direct bookings are also worth more per night. At the resort, a direct booking earns about 118 per room night,
-against about 95 for an agent booking.
+These patterns still hold when the identical records are removed.
+They are associations, not proof of cause, so the recommendations are framed as tests with success measures.
+""", "Executive summary. City hotel agent bookings cancel 45.1% against 18.2% for direct. "
+     "Resort ADR is 118 for direct against 95 for agents. Resort repeat guests cancel 6.2% against 28.8% for first-time guests.")
 
-And repeat guests hardly cancel at all. At the resort only 6% of repeat guests cancel, against 29% of first-time guests.
-
-So my recommendation is to grow direct and repeat bookings, tighten the rules on group bookings at the city hotel,
-and plan for cancellations using how far ahead they usually happen.
-The rest of the slides show the evidence for each of these.
-""")
-
+# 3 ---------------------------------------------------------------
 steps = [
-    ("1", "Profile", "Measured all 119,390 raw rows in Python and in Teradata before changing anything."),
-    ("2", "Clean", "Twelve numbered decisions, each with a reason. 181 rows left out."),
-    ("3", "Analyse", "Teradata SQL: QUALIFY, volatile tables, window frames for same month last year."),
-    ("4", "Check", "36 checks against a separate Python answer key. All pass."),
-    ("5", "Show", "Three Tableau dashboards. Every number checked again against the answer key."),
+    ("01", "Data profiling", "Examined 119,390 source records for quality issues."),
+    ("02", "Data cleaning", "Documented 12 cleaning decisions; kept 119,209 records for analysis."),
+    ("03", "SQL analysis", "Calculated business metrics in Teradata SQL."),
+    ("04", "Independent validation", "Reproduced results in Python; all 36 checks passed."),
+    ("05", "Visualization", "Built three Tableau dashboards."),
 ]
-slide("Approach", "Every number was worked out twice, in two different tools", "<div class='steps'>" + "".join(
+slide("Methodology", "Data preparation, analysis and validation", "<div class='steps'>" + "".join(
     f"<div class='step'><div class='num'>{n}</div><h3>{t}</h3><p>{escape(d)}</p></div>" for n, t, d in steps
-) + "</div><p class='take'>Teradata Vantage on the free ClearScape sandbox &middot; Python (pandas) &middot; Tableau Desktop</p>", """
-The work followed five steps.
+) + "</div><p class='take'>Teradata Vantage (ClearScape Analytics Experience) &middot; Python (pandas) &middot; Tableau Desktop</p>", """
+I profiled all 119,390 source records before changing anything.
+Twelve documented cleaning decisions left 119,209 bookings for analysis.
 
-First, I profiled the raw data. I measured all 119,390 rows, in Python and in Teradata,
-before changing anything, so I knew what problems were there.
+The business metrics were calculated in Teradata SQL, then reproduced independently in Python.
+All 36 validation checks passed, and the Tableau dashboards were checked against the same results.
+""", "Methodology: profiling 119,390 records, 12 cleaning decisions keeping 119,209, Teradata SQL analysis, "
+     "independent Python validation with 36 checks passed, three Tableau dashboards.")
 
-Second, I cleaned the data. I wrote down twelve numbered decisions, each with a reason.
-In the end 181 rows were left out, for example bookings with no guests at all.
+# 4 ---------------------------------------------------------------
+dc, drs = dups["City Hotel"], dups["Resort Hotel"]
 
-Third, I did the analysis in Teradata SQL. This used Teradata features like QUALIFY,
-volatile tables, and window frames to compare a month with the same month last year.
 
-Fourth, and this is the part I care most about, I built the same tables again in Python, separately,
-and compared them. There are 36 checks, and all of them pass.
+def dgroup(h, col, d):
+    return (h, col, [("With", f(d, "cancellation_rate_all_rows")),
+                     ("Without", f(d, "cancellation_rate_without_copies"))])
 
-Fifth, I built three Tableau dashboards, and checked every number on them against the Python answer key too.
-""")
 
+def p0(v):
+    return f"{float(v) * 100:.0f}%"
+
+
+def p1(v):
+    return f"{float(v) * 100:.1f}%"
+
+
+sens = [
+    ("Agents cancel more than direct (city)",
+     f"{p1(chk('1 Channels', 'City Hotel', 'cancel rate TA/TO', ALL))} vs {p1(chk('1 Channels', 'City Hotel', 'cancel rate Direct', ALL))}",
+     f"{p1(chk('1 Channels', 'City Hotel', 'cancel rate TA/TO', NODUP))} vs {p1(chk('1 Channels', 'City Hotel', 'cancel rate Direct', NODUP))}", "Yes"),
+    ("City group bookings cancel most",
+     f"{p1(chk('2 Groups', 'City Hotel', 'cancel rate Groups', ALL))}, highest",
+     f"{p1(chk('2 Groups', 'City Hotel', 'cancel rate Groups', NODUP))}, not highest", "No"),
+    ("Cancelled 30+ days ahead (city)",
+     p0(chk('3 Timing', 'City Hotel', 'share cancelled more than 30 days ahead', ALL)),
+     p0(chk('3 Timing', 'City Hotel', 'share cancelled more than 30 days ahead', NODUP)), "Mostly"),
+    ("Resort August ADR vs January",
+     f"{float(chk('4 Season 2016', 'Resort Hotel', 'peak ADR / low ADR', ALL)):.1f}x",
+     f"{float(chk('4 Season 2016', 'Resort Hotel', 'peak ADR / low ADR', NODUP)):.1f}x", "Yes"),
+    ("Repeat vs first-time cancel (resort)",
+     f"{p1(chk('5 Repeat guests', 'Resort Hotel', 'cancel rate repeat', ALL))} vs {p1(chk('5 Repeat guests', 'Resort Hotel', 'cancel rate first-time', ALL))}",
+     f"{p1(chk('5 Repeat guests', 'Resort Hotel', 'cancel rate repeat', NODUP))} vs {p1(chk('5 Repeat guests', 'Resort Hotel', 'cancel rate first-time', NODUP))}", "Yes"),
+]
+slide("Data quality", "27% of records are identical, so every finding was tested both ways", f"""
+<div class='two wide-left'>
+  <div><h3>Cancellation rate, with and without them</h3>{vbars([dgroup('City Hotel', CITY, dc), dgroup('Resort Hotel', RESORT, drs)], 0.5, pct, width=620, height=470, bar_w=110, inner=10, group_gap=40)}</div>
+  <div><h3>Does each finding hold without the identical records?</h3>
+  <table class='tbl'><tr><th>Finding</th><th>All records</th><th>Identical removed</th><th>Holds?</th></tr>
+  {''.join(f"<tr><td>{escape(a)}</td><td>{escape(b)}</td><td>{escape(cc)}</td><td class='{'no' if d == 'No' else 'yes'}'>{d}</td></tr>" for a, b, cc, d in sens)}
+  </table></div>
+</div>
+<p class='take'>31,994 records match another record in every field. With no booking ID they can't be confirmed as duplicates,
+so both versions are kept and the Tableau dashboards have a switch to compare them.</p>""", """
+About 27% of records, 31,994 rows, match another record in every field.
+The data has no booking ID, so they can't be confirmed as duplicates.
+A tour operator booking several identical rooms would look exactly the same.
+
+The choice matters. The city hotel's cancellation rate is 41.8% with these records and 30.1% without them.
+So I kept both versions, added a switch to the dashboards, and tested each main finding both ways.
+
+Four of the five findings hold. The exception is group bookings:
+their cancellation rate halves without the identical records,
+which suggests many group blocks are stored as repeated rows.
+""", "Data quality: 31,994 identical records. City cancellation rate 41.8% with them, 30.1% without; resort 27.8% and 23.5%. "
+     "Table: channel, timing, seasonality and repeat-guest findings hold without them; the group-booking finding does not.")
+
+# 5 ---------------------------------------------------------------
 kpi_rows = [
     ("Bookings", lambda x: f"{f(x, 'bookings'):,.0f}"),
     ("Cancellation rate", lambda x: pct(f(x, "cancellation_rate"))),
-    ("Revenue per room night", lambda x: f"{f(x, 'revenue_per_room_night'):.0f}"),
+    ("ADR", lambda x: f"{f(x, 'revenue_per_room_night'):.0f}"),
     ("Room nights sold", lambda x: f"{f(x, 'room_nights_sold'):,.0f}"),
 ]
-slide("Headline numbers", "The city hotel is twice the size, and cancels far more often", "<div class='kpis'>" + "".join(
+slide("Hotel performance", "The city hotel receives nearly twice as many bookings and cancels more often", "<div class='kpis'>" + "".join(
     f"<div class='kpi'><h3>{t}</h3><div class='pair'><div><span class='who' style='color:{CITY}'>&#9632;</span> City Hotel<b>{fn(c)}</b></div>"
     f"<div><span class='who' style='color:{RESORT}'>&#9632;</span> Resort Hotel<b>{fn(r)}</b></div></div></div>"
-    for t, fn in kpi_rows) + "</div><p class='take'>Revenue only counts stays that happened. The data has no room count, so RevPAR can't be worked out; "
-    "revenue per room night is the closest honest measure.</p>", """
-These are the headline numbers for each hotel.
+    for t, fn in kpi_rows) + "</div><p class='take'>ADR (average daily rate) = room revenue &divide; room nights, completed stays only. "
+    "The data has no room count, so RevPAR and occupancy can't be calculated.</p>", """
+The city hotel has 79,163 bookings, nearly twice the resort's 40,046, and cancels more often: 41.8% against 27.8%.
 
-The city hotel has about 79,000 bookings, almost twice the resort's 40,000.
-But it cancels much more often: almost 42% of its bookings are cancelled, against about 28% at the resort.
+The city hotel's ADR is higher, 107 against 97.
+The resort's guests stay longer, so the two hotels sell a similar number of room nights.
 
-The city hotel earns a little more per room night, about 107 against 97.
-The resort has fewer bookings but longer stays, so the two hotels sell a similar number of room nights.
+ADR here is room revenue divided by room nights from completed stays.
+The data has no room count, so RevPAR and occupancy can't be calculated.
+""", "Hotel performance: City Hotel 79,163 bookings, 41.8% cancelled, ADR 107, 134,468 room nights. "
+     "Resort Hotel 40,046 bookings, 27.8% cancelled, ADR 97, 119,814 room nights.")
 
-One note on the measure. Hotels usually use RevPAR, revenue per available room.
-This data has no count of rooms, so I can't work that out honestly.
-Revenue per room night sold is the closest measure the data supports, and it only counts stays that actually happened.
-""")
-
+# 6 ---------------------------------------------------------------
 chan_order = ["TA/TO", "Direct", "Corporate", "GDS"]
-def chan_groups(field, scale=1.0):
+
+
+def chan_groups(field):
     out = []
     for ch in chan_order:
-        bars = [(h.split()[0], f(channel[(h, ch)], field) * scale, col)
+        bars = [(h.split()[0], f(channel[(h, ch)], field), col)
                 for h, col in (("City Hotel", CITY), ("Resort Hotel", RESORT)) if (h, ch) in channel]
         out.append((ch, bars))
     return out
+
+
+mix = {(m["hotel"], m["lead_time_band"]): m for m in rows("finding_checks_channel_by_lead_time.csv")}
+mx = mix[("City Hotel", "91-180 days")]
 ta_share_c = f(ta_c, "bookings") / f(c, "bookings")
 ta_share_r = f(ta_r, "bookings") / f(r, "bookings")
-slide("Finding 1", "Travel agents bring most bookings, and cancel the most", f"""
+slide("Booking channels", "Direct bookings cancel less and have a higher ADR than agent bookings", f"""
 {legend()}
 <div class='two'>
-  <div><h3>Cancellation rate</h3>{hbars(chan_groups('cancellation_rate'), 0.5, lambda v: pct(v), width=680, label_w=170)}</div>
-  <div><h3>Revenue per room night</h3>{hbars(chan_groups('revenue_per_room_night'), 140, lambda v: f'{v:.0f}', width=680, label_w=170)}</div>
+  <div><h3>Cancellation rate</h3>{hbars(chan_groups('cancellation_rate'), 0.5, pct, width=680, label_w=170)}</div>
+  <div><h3>ADR</h3>{hbars(chan_groups('revenue_per_room_night'), 140, lambda v: f'{v:.0f}', width=680, label_w=170)}</div>
 </div>
-<p class='take'>Agents and tour operators bring {ta_share_c * 100:.0f}% of City Hotel bookings and {ta_share_r * 100:.0f}% of Resort Hotel bookings.
-GDS is the airline-style booking system; only the city hotel uses it.</p>""", """
-This is the first finding. On the left is the cancellation rate by booking channel, and on the right is revenue per room night.
+<p class='take'>Agents bring {ta_share_c * 100:.0f}% of city and {ta_share_r * 100:.0f}% of resort bookings. The gap holds within the same lead-time band:
+city No Deposit bookings made 91-180 days ahead cancel at {pct(f(mx, 'ta_cancel_rate'))} through agents against {pct(f(mx, 'direct_cancel_rate'))} direct.</p>""", """
+Travel agents and tour operators bring most of the volume: 87% of city bookings and 72% of resort bookings.
+They also cancel most: 45% at the city hotel and 31% at the resort, against 17 to 18% for direct bookings.
+Direct bookings have the higher ADR at both hotels.
 
-Travel agents and tour operators bring most of the bookings: 87% at the city hotel and 72% at the resort.
-They also cancel the most: 45% at the city hotel and 31% at the resort.
+Agent bookings tend to be made further ahead, so I compared channels within the same lead-time band.
+The gap remains in every band from 8 days to a year at both hotels.
 
-Direct bookings cancel at only 17 to 18%. And they earn more per night:
-116 against 107 at the city hotel, and 118 against 95 at the resort.
+These findings support more investment in direct booking, while keeping the agent relationships that bring most of the volume.
+They don't prove that moving a given booking to direct would change its outcome.
+""", "Booking channels: cancellation rate and ADR by channel for both hotels. TA/TO cancels 45.1% (city) and 31.5% (resort); "
+     "direct 18.2% and 16.9%. Direct ADR 116 and 118; TA/TO 107 and 95.")
 
-So a direct booking is both more likely to turn into a real stay, and worth more when it does.
-Agents still matter because they bring the volume, but every booking moved from an agent to direct is worth more to the hotel.
-""")
-
+# 7 ---------------------------------------------------------------
 seg_order = ["Groups", "Offline TA/TO", "Online TA", "Aviation", "Corporate", "Direct", "Complementary"]
 seg_bars = [(None, [(s, f(segment[("City Hotel", s)], "cancellation_rate"), CITY)]) for s in seg_order]
 groups_c = segment[("City Hotel", "Groups")]
-slide("Finding 2", "Group blocks at the city hotel cancel more than two times in three", f"""
+slide("Group bookings", "City hotel group bookings have a 69% cancellation rate, but the figure depends on identical records", f"""
 <div class='two wide-left'>
   <div><h3>City Hotel cancellation rate by market segment</h3>{hbars(seg_bars, 0.8, pct, width=820, label_w=190, bar_h=40, gap=14, group_gap=0)}</div>
   <div class='aside'>
-    <div class='big'>{f(groups_c, 'bookings'):,.0f}</div><p>group bookings at the city hotel, and {pct(f(groups_c, 'cancellation_rate'))} of them were cancelled.</p>
-    <div class='big'>99.8%</div><p>of City Hotel bookings marked <b>Non Refund</b> were cancelled. Most are group blocks from tour operators,
-    so I treat this as a question about how the data was recorded, not proof that deposits cause cancellations.</p>
+    <div class='big'>{p1(chk('2 Groups', 'City Hotel', 'cancel rate Groups', NODUP))}</div><p>group cancellation rate with the identical records removed, below online travel agents.</p>
+    <div class='big'>99.8%</div><p>of city bookings marked <b>Non Refund</b> were cancelled. These were concentrated in tour operator group bookings,
+    so booking practices or data recording may explain the result.</p>
   </div>
 </div>""", """
-The second finding is about groups.
+City hotel group bookings had a 69% cancellation rate, the highest of any market segment.
+Without the identical records, it falls to 34%, below online travel agents.
+That points to group blocks being stored as repeated rows, so the true group rate is somewhere in that range.
 
-At the city hotel there are almost 14,000 group bookings, and 69% of them were cancelled.
-That is the highest cancellation rate of any segment, well above online travel agents at 38% and direct bookings at 17%.
+Nearly all reservations classified as Non Refund were also cancelled.
+These were concentrated in tour operator group bookings, suggesting that booking practices or data recording affect the result.
+Both points need confirming with the hotel before any change to deposit policy.
+""", "Group bookings: City Hotel cancellation rate by segment, Groups highest at 68.9%, falling to 33.9% without identical records. "
+     "99.8% of Non Refund bookings were cancelled, concentrated in tour operator group bookings.")
 
-There is a strange result in the data here too.
-Bookings marked "Non Refund", where the guest paid a deposit they can't get back, were cancelled almost every time.
-That doesn't make sense if you take it at face value.
-When I looked closer, most of these are group blocks from tour operators.
-So I'm treating it as a question about how the hotel recorded these bookings,
-not as proof that asking for a deposit makes people cancel. That is something I would ask the hotel about before acting on it.
-""")
-
+# 8 ---------------------------------------------------------------
 bands = ["0-7 days", "8-30 days", "31-90 days", "Over 90 days"]
+
+
 def tgroup(h, col):
     rs = [x for x in timing if x["hotel"] == h]
-    return (h, col, [(b, f(x, "cancelled_bookings", "cancellations")) for b, x in zip(bands, rs)])
+    return (h, col, [(b, f(x, "cancellations")) for b, x in zip(bands, rs)])
+
+
 tc, tr = tgroup("City Hotel", CITY), tgroup("Resort Hotel", RESORT)
+
+
 def share_early(g):
     vals = [v for _, v in g[2]]
     return (vals[2] + vals[3]) / sum(vals), vals[0] / sum(vals)
+
+
 ec, lc = share_early(tc)
 er, lr = share_early(tr)
-slide("Finding 3", "Two in three cancellations come more than a month ahead, which leaves time to resell the room", f"""
+ns_c, ns_r = int(f(c, "no_shows")), int(f(r, "no_shows"))
+slide("Cancellation timing", "About two-thirds of cancellations happen more than 30 days before arrival", f"""
 <div class='two wide-left'>
-  <div><h3>Cancelled bookings, by how long before arrival they were cancelled</h3>{vbars([tc, tr], 13000, lambda v: f'{v:,.0f}', width=880, height=480, bar_w=86)}</div>
+  <div><h3>Cancelled bookings, by days between cancellation and arrival</h3>{vbars([tc, tr], 13000, lambda v: f'{v:,.0f}', width=880, height=480, bar_w=86)}</div>
   <div class='aside'>
     <div class='big'>{ec * 100:.0f}% <small>and</small> {er * 100:.0f}%</div><p>of cancellations at the city hotel and the resort came more than 30 days before arrival.</p>
-    <div class='big'>{lc * 100:.0f}%</div><p>came in the last week, when a room is hardest to sell again.</p>
+    <div class='big'>{lc * 100:.0f}%</div><p>came within 7 days of arrival, at both hotels.</p>
   </div>
-</div>""", """
-The third finding is about when cancellations happen.
+</div>
+<p class='take'>Cancelled bookings only. No-shows ({ns_c:,} city, {ns_r:,} resort) count in the overall cancellation rate but have no cancellation date.</p>""", """
+At both hotels, about two-thirds of cancellations happen more than 30 days before arrival.
+About 12% happen in the final week.
 
-This chart counts cancelled bookings by how long before arrival they were cancelled.
-At both hotels, about two in three cancellations come more than 30 days before the guest was due to arrive.
-The biggest group at the city hotel is more than 90 days ahead.
+Earlier cancellations give the hotel more time to recover the booking through inventory management and targeted promotions.
+Late cancellations may carry more revenue risk, because there is less time to resell the room.
+The data has no rebooking or occupancy information, so it can't show how many released rooms were actually resold.
 
-That is good news for the hotel. A room released three months ahead can usually be sold again.
-The harder ones are the last-minute cancellations, in the last week before arrival.
-Those are about 12% of cancellations at both hotels.
+This chart counts cancelled bookings only. No-shows are part of the overall cancellation rate, but have no cancellation date.
+""", "Cancellation timing: cancelled bookings by days before arrival. City 3,854 / 6,727 / 9,534 / 12,049; "
+     "resort 1,263 / 2,639 / 3,433 / 3,494 for 0-7, 8-30, 31-90 and over 90 days.")
 
-So the hotel shouldn't treat every cancellation the same.
-Early cancellations are mainly a forecasting question: expect them and keep selling.
-Last-week cancellations are the real cost, and that is where deposits or stricter rules would matter most.
-""")
-
+# 9 ---------------------------------------------------------------
 months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 mc = [f(x, "revenue_per_room_night") for x in monthly if x["hotel"] == "City Hotel"]
 mr = [f(x, "revenue_per_room_night") for x in monthly if x["hotel"] == "Resort Hotel"]
 assert len(mc) == len(mr) == 12, (len(mc), len(mr))
-slide("Finding 4", "In 2016 a resort night in August was worth almost four times a night in January", f"""
-<h3>Revenue per room night by arrival month, 2016 (the only full year in the data)</h3>
+slide("Seasonality", "Resort ADR peaks in August at nearly four times January", f"""
+<h3>ADR by arrival month, 2016 (the only full year; each stay counted in the month it began)</h3>
 {lines([("Resort Hotel", RESORT, mr), ("City Hotel", CITY, mc)], months, 200, width=1300, height=470)}
-<p class='take'>Resort: {max(mr):.0f} in August against {min(mr):.0f} in January. City: {max(mc):.0f} at its September peak against {min(mc):.0f} in January,
-a much flatter year.</p>""", """
-The fourth finding is about the season.
+<p class='take'>Resort: {max(mr):.0f} in August against {min(mr):.0f} in January. City: {max(mc):.0f} in September against {min(mc):.0f} in January,
+much less seasonal variation.</p>""", """
+In 2016, the only full year in the data, the resort's ADR ranged from 46 in January to 177 in August, nearly four times as much.
+The city hotel has much less seasonal variation: 77 in January and 120 at its September peak.
 
-This chart shows revenue per room night for each month of 2016, which is the only full year in the data.
+Revenue is grouped by the month each stay began, not split across calendar nights.
 
-The resort is very seasonal. In August a night was worth about 177, and in January about 46.
-That is almost four times as much in summer.
+For the resort, summer bookings carry far more value per night,
+so cancellation policies and demand forecasts should account for them.
+""", "Seasonality: 2016 ADR by arrival month. Resort from 46 in January to 177 in August; city from 77 in January to 120 in September.")
 
-The city hotel is much flatter. Its best month was September at about 120, and its lowest January at about 77.
-
-For the resort, this means summer nights are where most of the money is.
-A cancellation in August costs far more than one in January,
-so that is where the hotel should be strictest about cancellations, and where overbooking a little might pay off.
-""")
-
+# 10 --------------------------------------------------------------
 def rgroup(h, col):
     return (h, col, [("First-time", f(repeat[(h, "First-time guest")], "cancellation_rate")),
                      ("Repeat", f(repeat[(h, "Repeat guest")], "cancellation_rate"))])
-rc_c = repeat[("City Hotel", "Repeat guest")]
-slide("Finding 5", "Repeat guests are few, but they cancel far less and book direct", f"""
+
+
+dcs = lambda x: f(x, "share_booked_direct_or_corporate") * 100
+slide("Repeat guests", "Repeat guests have much lower cancellation rates", f"""
 <div class='two wide-left'>
   <div><h3>Cancellation rate, first-time against repeat guests</h3>{vbars([rgroup('City Hotel', CITY), rgroup('Resort Hotel', RESORT)], 0.5, pct, width=860, height=470, bar_w=130)}</div>
   <div class='aside'>
-    <div class='big'>{f(rc_c, 'share_of_bookings') * 100:.1f}% <small>and</small> {f(rp_r, 'share_of_bookings') * 100:.1f}%</div><p>of bookings at the city hotel and the resort come from repeat guests.</p>
-    <div class='big'>{f(rc_c, 'share_booked_direct_or_corporate') * 100:.0f}% <small>and</small> {f(rp_r, 'share_booked_direct_or_corporate') * 100:.0f}%</div><p>of repeat guests book direct or through a company, against
-    {f(repeat[('City Hotel', 'First-time guest')], 'share_booked_direct_or_corporate') * 100:.0f}% and {f(repeat[('Resort Hotel', 'First-time guest')], 'share_booked_direct_or_corporate') * 100:.0f}% of first-time guests.</p>
+    <div class='big'>{f(rp_c, 'share_of_bookings') * 100:.1f}% <small>and</small> {f(rp_r, 'share_of_bookings') * 100:.1f}%</div><p>of bookings at the city hotel and the resort are from repeat guests.</p>
+    <div class='big'>{dcs(rp_c):.0f}% <small>and</small> {dcs(rp_r):.0f}%</div><p>of repeat-guest bookings came direct or through a corporate channel,
+    against {dcs(ft_c):.0f}% and {dcs(ft_r):.0f}% for first-time guests.</p>
   </div>
-</div>""", """
-The fifth finding is about repeat guests.
+</div>
+<p class='take'>The data flags each booking as a repeat guest or not; it has no guest IDs, so this compares bookings, not individual customers over time.</p>""", """
+Repeat guests make up only 2 to 4% of bookings, but cancel far less:
+22% against 42% at the city hotel, and 6% against 29% at the resort.
 
-Repeat guests are a small group, only 2 to 4% of bookings.
-But they behave very differently.
-At the city hotel they cancel 22% of the time, against 42% for first-time guests.
-At the resort it's 6% against 29%.
+They also book differently. About two-thirds of repeat-guest bookings come direct or through a corporate channel,
+against 11% of first-time bookings at the city hotel.
 
-They also book differently. About two thirds of repeat guests book direct or through their company,
-compared with only 11% of first-time guests at the city hotel.
+The data flags each booking as a repeat guest or not, but has no guest IDs,
+so this compares bookings rather than following customers over time.
+A loyalty incentive is worth testing, measured by the repeat-booking share and its cancellation rate.
+""", "Repeat guests: city cancellation 42.3% first-time against 22.2% repeat; resort 28.8% against 6.2%. "
+     "Repeat guests are 2.5% and 4.4% of bookings; 69% and 64% book direct or corporate.")
 
-This links back to the first finding. Direct bookings cancel less and earn more,
-and repeat guests are the people most likely to book direct.
-So a simple loyalty offer, for example a better rate for booking direct on your next stay, works on both problems at once.
-""")
+# 11 --------------------------------------------------------------
+uses = ["Compare hotel performance and booking channels",
+        "Identify high-risk market segments and lead times",
+        "Explore seasonal revenue by month",
+        "Compare repeat and first-time guests",
+        "Switch the identical records on or off"]
+slide("Tableau dashboards", "Interactive Tableau dashboards", f"""
+<div class='two dash'>
+  <img class='shot' src='../reports/screenshots/overview.png' alt='' />
+  <div><h3>What a manager can do</h3><ul>{''.join(f'<li>{escape(x)}</li>' for x in uses)}</ul></div>
+</div>
+<p class='take'>Three dashboards: overview, cancellations, and season and guests. Workbook: <code>reports/hotel_cancellations_revenue.twbx</code></p>""", """
+There are three dashboards: an overview, a cancellations view, and a season and guests view.
 
-dc, drs = dups["City Hotel"], dups["Resort Hotel"]
-def dgroup(h, col, d):
-    return (h, col, [("With copies", f(d, "cancellation_rate_all_rows")), ("Without", f(d, "cancellation_rate_without_copies"))])
-slide("Data check", "27% of the rows are exact copies, and they change the cancellation rate", f"""
-<div class='two wide-left'>
-  <div><h3>Cancellation rate with and without the identical rows</h3>{vbars([dgroup('City Hotel', CITY, dc), dgroup('Resort Hotel', RESORT, drs)], 0.5, pct, width=860, height=470, bar_w=130)}</div>
-  <div class='aside'>
-    <div class='big'>31,994</div><p>rows are identical to another row in every column.</p>
-    <p>The data has no booking ID, so I can't tell a copy from two real, identical bookings, for example a tour operator booking ten rooms the same way.
-    I kept them, flagged them, and added a switch to the dashboard so anyone can see both answers.</p>
-  </div>
-</div>""", """
-This slide is about a data problem I found while profiling, and it matters.
+A manager can compare hotels and booking channels, find the market segments and lead times with the most cancellations,
+explore revenue by month, and compare repeat with first-time guests.
+The switch in the corner shows every number with or without the identical records.
+""", "Tableau overview dashboard: headline numbers by hotel, cancellation rate and ADR by booking channel, and a switch for identical records.")
 
-About 27% of the rows, almost 32,000, are exact copies of another row in every column.
-If you remove them, the city hotel's cancellation rate drops from almost 42% to 30%.
-That's a big change to a headline number.
-
-The problem is that the data has no booking ID.
-So I can't tell whether a row is a mistake or a real booking that looks the same as another one,
-for example a tour operator booking ten identical rooms.
-
-I didn't want to quietly pick one answer. So I kept the rows, flagged them,
-and added a switch to the Tableau dashboard that shows the numbers with or without them.
-The main findings hold either way: agents and groups still cancel the most, and repeat guests the least.
-""")
-
-slide("Dashboard", "Three Tableau dashboards, every number checked against the answer key",
-      "<img class='shot' src='../reports/screenshots/overview.png' alt='Tableau overview dashboard' />"
-      "<p class='take'>Overview shown. The other two cover who cancels and how early, and the season and repeat guests. "
-      "The packaged workbook is in <code>reports/hotel_cancellations_revenue.twbx</code>.</p>", """
-This is the overview dashboard in Tableau.
-
-Across the top are the headline numbers for each hotel. Below are the cancellation rate and the revenue per room night by booking channel.
-
-There are two more dashboards.
-One shows which market segments cancel and how early, with a heat map of cancellation rate by how far ahead people book and the deposit type.
-The other shows the season by month and compares repeat guests with first-time guests.
-
-The switch in the top right corner turns the identical rows on or off.
-Every number on these dashboards was checked against the Python answer key before I called them done.
-""")
-
+# 12 --------------------------------------------------------------
 recs = [
-    ("Win more direct and repeat bookings", f"A better rate or a perk for booking direct, and for returning guests.",
-     f"Direct bookings cancel {pct(f(dr_c, 'cancellation_rate'))} against {pct(f(ta_c, 'cancellation_rate'))} through agents at the city hotel, and earn more per night."),
-    ("Tighten the terms on group blocks", "Earlier release dates for unsold group rooms at the city hotel, and a check on how Non Refund bookings are recorded.",
-     f"City Hotel groups cancel {pct(f(groups_c, 'cancellation_rate'))} of the time."),
-    ("Plan for cancellations by lead time and season", "Forecast early cancellations and keep selling; protect August at the resort most.",
-     f"About two in three cancellations come over a month ahead; a resort night in August is worth almost four times January."),
+    ("Grow direct bookings", "Test a direct-booking incentive, such as a better rate or perk.", "Direct booking share, its cancellation rate, net revenue"),
+    ("Encourage repeat visits", "Pilot a loyalty offer for returning guests.", "Repeat booking share and its cancellation rate"),
+    ("Reduce group cancellation risk", "Review group release deadlines and deposit terms at the city hotel; confirm how Non Refund is recorded.", "Group cancellation rate"),
+    ("Improve revenue planning", "Build cancellation timing and seasonality into demand forecasts.", "Forecast accuracy; room nights lost to late cancellations"),
 ]
-slide("Recommendations", "Three changes, each tied to the evidence", "<div class='recs'>" + "".join(
-    f"<div class='rec'><div class='num'>{i}</div><div><h3>{escape(t)}</h3><p>{escape(d)}</p><p class='ev'>Evidence: {escape(e)}</p></div></div>"
-    for i, (t, d, e) in enumerate(recs, 1)) + "</div>"
-    "<p class='take'>To measure it: the monthly cancellation rate by channel, and the share of bookings from repeat guests.</p>", """
-To finish, here are three recommendations, each tied to the evidence.
+illus_bookings = f(ta_c, "bookings") * 0.01
+illus_nights = illus_bookings * f(c, "avg_nights_per_stay")
+illus_rev = illus_nights * f(ta_c, "revenue_per_room_night")
+slide("Recommendations", "Business recommendations and success metrics", f"""
+<table class='tbl recs'><tr><th>Recommendation</th><th>Proposed action</th><th>Success metric</th></tr>
+{''.join(f"<tr><td><b>{escape(a)}</b></td><td>{escape(b)}</td><td>{escape(m)}</td></tr>" for a, b, m in recs)}
+</table>
+<p class='take'><b>Illustrative scenario, not a measured result:</b> each 1-point drop in the city hotel's agent cancellation rate
+would mean about {illus_bookings:,.0f} more completed stays, {illus_nights:,.0f} room nights and {illus_rev / 1000:,.0f} thousand in revenue over the 26 months,
+if those rooms would not otherwise have been resold.</p>""", """
+I recommend four actions, each with a way to measure it.
 
-One. Win more direct and repeat bookings. A better rate or a small perk for booking direct, and for guests who come back.
-Direct bookings cancel much less and are worth more per night, and repeat guests are the ones most likely to book direct.
+First, test a direct-booking incentive, and track the direct share, its cancellation rate and net revenue.
+Second, pilot a loyalty offer for returning guests, and track the repeat-booking share.
+Third, review group release deadlines and deposit terms at the city hotel, and confirm how Non Refund bookings are recorded.
+Fourth, build cancellation timing and seasonality into demand forecasts.
 
-Two. Tighten the terms on group bookings at the city hotel. Groups cancel 69% of the time there.
-Releasing unsold group rooms earlier would give the hotel more time to sell them.
-And the hotel should check how it records Non Refund bookings, because that data doesn't look right.
+As a sense of scale: each one-point drop in the city hotel's agent cancellation rate would mean about 690 more completed stays,
+roughly 214 thousand in revenue over the period. That assumes the rooms would not otherwise have been resold, so it is an upper bound.
+""", "Recommendations table: grow direct bookings, encourage repeat visits, reduce group cancellation risk, improve revenue planning, "
+     "each with a proposed action and success metric. Illustrative scenario for a one-point drop in agent cancellations.")
 
-Three. Plan for cancellations by lead time and season.
-Most cancellations come more than a month ahead, so the hotel can forecast them and keep selling.
-The last-week cancellations and the resort's summer months are where to be strictest.
-
-To see whether this works, I would track the monthly cancellation rate by channel and the share of bookings from repeat guests.
-""")
-
+# 13 --------------------------------------------------------------
 limits = [
-    "No room count, so no RevPAR or occupancy rate.",
-    "The money is in the hotels' own currency, which the source doesn't name (most likely euros).",
-    "Only 2016 is a full year; 2015 and 2017 are part years.",
-    "No booking ID, so identical rows can't be proven to be copies.",
+    "Historical, exploratory analysis of two properties; not a picture of today's market.",
+    "No room count, so no RevPAR or occupancy.",
+    "Currency not named in the source (most likely euros).",
+    "Only 2016 is a full year; 2015 and 2017 are partial years.",
+    "No booking or guest IDs, so identical records can't be confirmed as duplicates.",
+    "Findings are associations, not proof of cause.",
 ]
 features = ["QUALIFY with ROW_NUMBER and RANK", "Volatile tables (ON COMMIT PRESERVE ROWS)",
             "Window frames for same month last year", "CREATE TABLE AS with a primary index",
             "NULLIFZERO and FLOAT casts for safe rates", "COLLECT STATISTICS"]
-slide("Limits and tools", "What this data can't tell us, and how it was built", f"""
+slide("Appendix", "Appendix: technical implementation and limitations", f"""
 <div class='two'>
-  <div><h3>Limits</h3><ul>{''.join(f'<li>{escape(x)}</li>' for x in limits)}</ul></div>
-  <div><h3>Teradata SQL used</h3><ul>{''.join(f'<li>{escape(x)}</li>' for x in features)}</ul></div>
+  <div><h3>Limitations</h3><ul class='sm'>{''.join(f'<li>{escape(x)}</li>' for x in limits)}</ul></div>
+  <div><h3>Teradata SQL features used</h3><ul class='sm'>{''.join(f'<li>{escape(x)}</li>' for x in features)}</ul></div>
 </div>
 <p class='take'>Data: Antonio, Almeida &amp; Nunes (2019), Hotel booking demand datasets, <i>Data in Brief</i> 22 (CC BY 4.0).</p>""", """
-Last, the limits, because they matter for how far you can take these results.
+This is a historical, exploratory analysis of two properties, and the results shouldn't be read as current industry conditions.
+The data has no room count, no booking or guest IDs, and names no currency. Only 2016 is a full year.
 
-There's no room count, so I can't work out RevPAR or occupancy.
-The money is in the hotels' own currency, which the source doesn't name, though it's most likely euros.
-Only 2016 is a full year.
-And there's no booking ID, so the identical rows can't be proven to be copies.
-
-On the right are the Teradata features I used.
-The main ones are QUALIFY, to filter on a ranking without a subquery,
-volatile tables to reuse monthly totals within a session,
+The Teradata work used QUALIFY to filter on a ranking without a subquery, volatile tables to reuse monthly totals,
 and window frames to compare each month with the same month a year earlier.
-
-The full SQL, the cleaning log, and the Python checks are in the GitHub repository.
-""")
+The SQL, cleaning log and validation scripts are in the GitHub repository.
+""", "Appendix: limitations of the data, and the Teradata SQL features used.")
 
 
 # ---------- render ----------
@@ -533,6 +570,19 @@ b {{ color: {INK}; }}
 .shot {{ display: block; height: 560px; border: 2px solid {LINE}; border-radius: 8px; margin: -6px auto 0; }}
 ul {{ margin: 0; padding-left: 30px; }} li {{ margin-bottom: 16px; font-size: 27px; }}
 code {{ font-size: 19px; }}
+.tbl {{ border-collapse: collapse; width: 100%; font-size: 21px; color: {MUTED}; }}
+.tbl th {{ text-align: left; font-size: 19px; color: {INK}; border-bottom: 3px solid {NAVY}; padding: 10px 14px; }}
+.tbl td {{ padding: 9px 12px; border-bottom: 1px solid {LINE}; vertical-align: top; line-height: 1.35; }}
+.tbl td.yes {{ color: {INK}; font-weight: 700; }}
+.tbl td.no {{ color: {RESORT}; font-weight: 700; }}
+.tbl.recs td {{ font-size: 23px; padding: 18px 14px; }}
+.tbl.recs th {{ font-size: 21px; }}
+.dash {{ grid-template-columns: auto 1fr; gap: 44px; align-items: start; }}
+.dash .shot {{ height: 520px; margin: 0; }}
+.dash li {{ font-size: 25px; }}
+ul.sm li {{ font-size: 24px; margin-bottom: 12px; }}
+.cover .sub + .sub {{ margin-top: -6px; font-weight: 600; color: {CITY}; }}
+.card .big {{ font-size: 50px; white-space: nowrap; }}
 """
 
 
@@ -565,12 +615,20 @@ def render() -> None:
 
 
 def write_index() -> None:
-    data = json.dumps([{k: s[k] for k in ("n", "kicker", "title", "notes")} for s in SLIDES], ensure_ascii=False)
+    data = json.dumps([{k: s[k] for k in ("n", "kicker", "title", "notes", "alt")} for s in SLIDES], ensure_ascii=False)
     html = (ROOT / "scripts" / "slides_template.html").read_text(encoding="utf-8").replace("/*SLIDES*/[]", data)
     (ROOT / "index.html").write_text(html, encoding="utf-8")
     print("Wrote index.html")
 
 
+def write_pdf() -> None:
+    from PIL import Image
+    pages = [Image.open(OUT / f"slide-{s['n']:02d}.png").convert("RGB") for s in SLIDES]
+    pages[0].save(OUT / "hotel_cancellations_revenue_slides.pdf", save_all=True, append_images=pages[1:], resolution=144)
+    print("Wrote the PDF")
+
+
 if __name__ == "__main__":
     render()
+    write_pdf()
     write_index()

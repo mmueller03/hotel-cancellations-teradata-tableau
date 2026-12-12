@@ -1,0 +1,73 @@
+FINDING CHECKS
+Each main finding with all rows and with the 31,994 identical rows removed.
+
+1 Channels  City Hotel
+   ADR Direct                                       115.99       116.86
+   ADR TA/TO                                        106.69       109.29
+   cancel rate Direct                                18.2%        16.0%
+   cancel rate TA/TO                                 45.1%        33.1%
+
+1 Channels  Resort Hotel
+   ADR Direct                                       118.01       121.42
+   ADR TA/TO                                         94.75        96.57
+   cancel rate Direct                                16.9%        13.8%
+   cancel rate TA/TO                                 31.5%        27.3%
+
+2 Groups  City Hotel
+   cancel rate Groups                                68.9%        33.9%
+   highest-cancelling segment                       Groups    Online TA
+
+2 Groups  Resort Hotel
+   cancel rate Groups                                42.4%        19.3%
+   highest-cancelling segment                       Groups    Online TA
+
+3 Timing  City Hotel
+   no-shows (not in the timing chart)                  915          747
+   share cancelled 0-7 days ahead                    12.0%        18.0%
+   share cancelled more than 30 days ahead           67.1%        54.0%
+
+3 Timing  Resort Hotel
+   no-shows (not in the timing chart)                  291          266
+   share cancelled 0-7 days ahead                    11.7%        12.7%
+   share cancelled more than 30 days ahead           64.0%        59.5%
+
+4 Season 2016  City Hotel
+   low month                                             1            1
+   peak ADR / low ADR                                 1.57         1.62
+   peak month                                            9            9
+
+4 Season 2016  Resort Hotel
+   low month                                             1            1
+   peak ADR / low ADR                                 3.85         3.87
+   peak month                                            8            8
+
+5 Repeat guests  City Hotel
+   cancel rate first-time                            42.3%        30.7%
+   cancel rate repeat                                22.2%        11.3%
+   first-time share booked Direct only                8.3%        11.1%
+   repeat share booked Direct only                   18.0%        20.8%
+
+5 Repeat guests  Resort Hotel
+   cancel rate first-time                            28.8%        24.5%
+   cancel rate repeat                                 6.2%         4.2%
+   first-time share booked Direct only               19.0%        19.6%
+   repeat share booked Direct only                   32.2%        33.1%
+
+CHANNEL MIX CHECK (No Deposit bookings only, all rows)
+Cancellation rate inside the same lead-time band. Bands with fewer than 100 bookings are marked *.
+
+City Hotel
+   0-7 days       TA/TO  12.4% ( 6,306)   Direct  10.7% (2,670)  
+   8-30 days      TA/TO  30.2% ( 9,896)   Direct  19.7% (1,295)  
+   31-90 days     TA/TO  33.8% (16,856)   Direct  22.2% (1,271)  
+   91-180 days    TA/TO  37.2% (13,550)   Direct  18.4% (1,002)  
+   181-365 days   TA/TO  44.3% ( 8,810)   Direct  24.0% (  371)  
+   Over 1 year    TA/TO  18.1% (   954)   Direct 100.0% (    1) *
+
+Resort Hotel
+   0-7 days       TA/TO   5.6% ( 4,408)   Direct   6.4% (3,009)  
+   8-30 days      TA/TO  23.5% ( 4,482)   Direct  18.7% (1,208)  
+   31-90 days     TA/TO  32.9% ( 6,622)   Direct  20.1% (1,464)  
+   91-180 days    TA/TO  34.8% ( 6,389)   Direct  18.5% (  991)  
+   181-365 days   TA/TO  39.0% ( 5,524)   Direct  19.8% (  827)  
+   Over 1 year    TA/TO  31.0% (   242)   Direct  40.0% (    5) *
